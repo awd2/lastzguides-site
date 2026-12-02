@@ -1,0 +1,81 @@
+.branch-calc {
+    font-variant-numeric: tabular-nums;
+}
+.branch-calc h2 { scroll-margin-top: 5rem; }
+.branch-calc-results {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    background: var(--research-surface, #20211d);
+    border: 1px solid var(--research-border, #3c3d36);
+    border-left: 3px solid var(--research-data-strong, #59c3dd);
+    border-radius: 4px;
+    padding: 16px;
+}
+.branch-calc-results span, .branch-calc-results strong { display: block; }
+.branch-calc-results span { color: var(--research-muted, #b4b1a8); }
+.branch-calc-results strong {
+    color: var(--research-text, #f2eee5);
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
+.branch-calc-results [data-result="left"] {
+    font-size: 1.75rem;
+    color: var(--research-data-strong, #59c3dd);
+}
+.branch-calc-actions, .branch-calc-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.branch-calc-actions { margin: 12px 0; gap: 8px; flex-wrap: wrap; }
+.branch-calc-copy { width: 100%; }
+.branch-calc button {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 6px;
+    border-radius: 4px;
+    border: 1px solid var(--research-border, #3c3d36);
+    background: var(--surface-panel, #20211d);
+    color: var(--research-text, #f2eee5);
+    font: 600 .9375rem var(--lz-type-reading, 'Source Sans 3', sans-serif);
+    cursor: pointer;
+}
+.branch-calc-actions button { padding: 0 12px; }
+.branch-calc button:hover:enabled { border-color: var(--research-data-strong, #59c3dd); }
+.branch-calc button:disabled { opacity: .5; cursor: default; }
+.branch-calc-nodes { display: grid; column-gap: 24px; }
+.branch-calc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 0;
+    border-top: 1px solid var(--research-border, #3c3d36);
+}
+.branch-calc-row > strong { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.branch-calc-level { width: 4.5ch; text-align: center; }
+.branch-calc-sticky { display: none; }
+@media (min-width: 981px) {
+    .branch-calc-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .branch-calc-results { grid-template-columns: 1fr 1fr; gap: 10px 6px; padding: 12px; }
+    .branch-calc-results > :first-child { grid-column: 1 / -1; }
+    .branch-calc-results > :nth-child(2) { grid-column: 1 / -1; }
+    .branch-calc-sticky {
+        display: block;
+    }
+    .branch-calc-sticky span {
+        display: block;
+        position: relative;
+        z-index: 2;
+        padding: 8px;
+        border-top: 2px solid var(--research-data-strong, #59c3dd);
+        background: var(--research-surface, #20211d);
+        color: var(--research-text, #f2eee5);
+        font-weight: 700;
+        text-align: center;
+    }
+}
