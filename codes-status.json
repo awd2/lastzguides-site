@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "fresh": true,
-  "fresh_id": "289acac40e2168e7",
-  "fresh_count": 1,
-  "fresh_until": "2026-12-09T14:00:06Z"
+  "fresh": false,
+  "fresh_id": null,
+  "fresh_count": 0,
+  "fresh_until": null
 }
