@@ -63,12 +63,16 @@
     return 'Regular';
   }
 
+  function passesForTier(tier) {
+    return { Regular: 10, Intermediate: 15, Advanced: 20, Elite: 50 }[tier];
+  }
+
   const ranges = [[55381492, 119039790], [15061106, 28743986], [53140132, 100189547], [7267876, 16049747]];
   function isExtrapolation(values) {
     return values.some((value, index) => value < ranges[index][0] || value > ranges[index][1]);
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { parsePower, estimate, isExtrapolation, formatPower, formatPowerDuringInput, estimateTier };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { parsePower, estimate, isExtrapolation, formatPower, formatPowerDuringInput, estimateTier, passesForTier };
   if (typeof document === 'undefined') return;
   const form = document.getElementById('migration-score-form');
   if (!form) return;
@@ -138,9 +142,11 @@
       showResult([{ text: text('unusable') }]);
       return;
     }
+    const tier = estimateTier(score);
     const messages = [
       { text: (locale === 'en-US' ? (score / 1000000).toFixed(1) : (score / 1000000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + 'M', className: 'score-value' },
-      { text: text('tier-' + estimateTier(score)), className: 'score-tier' }
+      { text: text('tier-' + tier), className: 'score-tier' },
+      { text: text('passes-' + passesForTier(tier)) }
     ];
     if (isExtrapolation(values)) messages.push({ text: text('extrapolation') });
     showResult(messages);
