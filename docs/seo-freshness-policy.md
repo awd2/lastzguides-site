@@ -90,6 +90,7 @@ but they must include a source comment:
 The `from` and `to` dates must match the exact date change. A marker applies only
 in the diff where it is added; an older marker cannot authorize a later change.
 Legacy markers without these dates do not grant an exception.
+When adding the first page freshness field, use the base sitemap lastmod or add a new correction marker matching that lastmod and the new date.
 
 Do not use a correction marker for normal edits, rewrites, or new game data. Those
 must use the meaningful-update reason codes above.
@@ -98,11 +99,7 @@ must use the meaningful-update reason codes above.
 
 `sitemap.xml` `<lastmod>` must reflect the page's editorial freshness date, not the file modification time.
 
-`scripts/check_site_indexing.py --fix` should preserve or derive `<lastmod>` from page-level freshness fields:
-
-- first use `article:modified_time`
-- then JSON-LD `dateModified`
-- then existing sitemap `<lastmod>` as fallback
+Every indexable page must carry `article:modified_time` or JSON-LD `dateModified` for its sitemap `<lastmod>`. The indexing check fails if both are missing.
 
 Do not set sitemap `<lastmod>` to today's date for every page during a build.
 
