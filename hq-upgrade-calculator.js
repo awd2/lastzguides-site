@@ -44,7 +44,14 @@
       rows: selected
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { parseTime, parseSpeed, validPair, initialPair, readRow, buildSeconds, calculate };
+  function formatText(template, values) {
+    return template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  }
+  function buildingLine(row, strings) {
+    const names = row.buildings.map(name => formatText(strings.building, { name, level: row.level - 1 }));
+    return formatText(strings.buildings, { level: row.level, buildings: names.join(strings.separator) || strings.noBuildings });
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { parseTime, parseSpeed, validPair, initialPair, readRow, buildSeconds, calculate, buildingLine };
   if (typeof document === 'undefined') return;
   const form = document.getElementById('hq-planner');
   if (!form) return;
@@ -60,7 +67,6 @@
   const tableRows = [...document.querySelectorAll('.data-table tr[id^="hq-"]')];
   const rows = tableRows.map(row => readRow([...row.cells].map(cell => cell.textContent.trim())));
   const strings = Object.fromEntries([...document.getElementById('hq-strings').content.querySelectorAll('[data-string]')].map(node => [node.dataset.string, node.textContent]));
-  const text = (key, values) => strings[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
   const locale = document.documentElement.lang || 'en';
   const format = value => value.toLocaleString(locale, { maximumFractionDigits: 6 });
   const seenPairs = new Set();
@@ -96,10 +102,10 @@
     history.replaceState(null, '', url);
     try { localStorage.setItem('hq-upgrade-pair', JSON.stringify([start, target])); } catch { /* Storage is optional. */ }
     ['wood', 'food', 'zent', 'steel'].forEach((name, i) => {
-      document.getElementById(`hq-${name}`).textContent = text('millions', { value: format(total.resources[i] / 1000000) });
+      document.getElementById(`hq-${name}`).textContent = formatText(strings.millions, { value: format(total.resources[i] / 1000000) });
     });
     document.getElementById('hq-cap').textContent = total.cap;
-    time.textContent = bonus === null ? strings.timePrompt : text('time', {
+    time.textContent = bonus === null ? strings.timePrompt : formatText(strings.time, {
       days: Math.floor(total.seconds / 86400), hours: Math.floor(total.seconds % 86400 / 3600), minutes: Math.floor(total.seconds % 3600 / 60)
     });
     time.classList.toggle('is-prompt', bonus === null);
@@ -109,7 +115,7 @@
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = `#hq-${row.level}`;
-      a.textContent = text('buildings', { level: row.level, buildings: row.buildings.join(strings.separator) || strings.noBuildings });
+      a.textContent = buildingLine(row, strings);
       li.append(a);
       return li;
     }));

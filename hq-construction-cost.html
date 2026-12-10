@@ -46,7 +46,8 @@
 
     <meta property="article:published_time" content="2026-01-26">
     <!-- lastz:freshness-correction approved="2026-06-03" source="automation/reports/freshness-rollback-proposal-2026-06-03.md" -->
-    <meta property="article:modified_time" content="2026-01-26">
+    <!-- lastz:freshness-update reason="tested_in_game" date="2026-12-10" -->
+    <meta property="article:modified_time" content="2026-12-10">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -69,7 +70,7 @@
             "name": "Last Z Guides"
         },
         "datePublished": "2026-01-26",
-        "dateModified": "2026-01-26"}
+        "dateModified": "2026-12-10"}
     </script>
 
     <script type="application/ld+json">
@@ -113,7 +114,7 @@
                 "name": "Where are HQ24 and HQ31-35 requirements in the table?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Use the Building 1 and Building 2 columns for prerequisites, then check the Steel column for HQ31-35 planning."
+                    "text": "Use the Building 1 and Building 2 columns for prerequisites; each must be one level below that HQ level. Then check the Steel column for HQ31-35 planning."
                 }
             },
             {
@@ -281,7 +282,7 @@
         <!-- lastz:evidence-update approved="2026-06-05" source="automation/reports/trust-signal-wave6-exact-proposals.md" -->
         <header class="guide-header guide-header--compact">
             <h1>Last Z HQ Upgrade Calculator — Construction Costs for HQ 1–35</h1>
-            <div class="guide-meta">Updated January 26, 2026 • Data table &bull; <a href="about.html">Last Z Guides</a> &bull; Checked with server 403 players</div>
+            <div class="guide-meta">Updated <time datetime="2026-12-10">December 10, 2026</time> • Data table &bull; <a href="about.html">Last Z Guides</a> &bull; Checked with server 403 players</div>
         </header>
 
 <div class="ldshop-promo-wrap">
@@ -308,7 +309,7 @@
         <section class="quick-answer quick-answer--modern" aria-label="Quick Answer">
             <p class="qa-kicker">Quick Answer</p>
             <div class="qa-body">
-                <p class="qa-lede"><strong>Pick your current and target HQ level to total costs and see prerequisite buildings.</strong> Add your construction speed for build time; the full HQ construction cost table is below. Steel starts at HQ31. For upgrade order and Sophia savings, use the <a href="hq.html">HQ Upgrade Guide</a>.</p>
+                <p class="qa-lede"><strong>Pick your current and target HQ level to total costs and see prerequisite buildings and their levels.</strong> Add your construction speed for build time; the full HQ construction cost table is below. Steel starts at HQ31. For upgrade order and Sophia savings, use the <a href="hq.html">HQ Upgrade Guide</a>.</p>
             </div>
         </section>
 
@@ -411,11 +412,11 @@
                 <p class="hq-meta">Hero level cap: <strong id="hq-cap">175</strong></p>
                 <details class="hq-buildings"><summary>Buildings to upgrade</summary>
                     <ul id="hq-buildings">
-                    <li><a href="#hq-31">HQ31: Rider Camp</a></li>
-                    <li><a href="#hq-32">HQ32: City Walls</a></li>
-                    <li><a href="#hq-33">HQ33: Alliance Center</a></li>
-                    <li><a href="#hq-34">HQ34: Assaulter Camp</a></li>
-                    <li><a href="#hq-35">HQ35: Shooter Camp</a></li>
+                    <li><a href="#hq-31">HQ31: Rider Camp Lv. 30</a></li>
+                    <li><a href="#hq-32">HQ32: City Walls Lv. 31</a></li>
+                    <li><a href="#hq-33">HQ33: Alliance Center Lv. 32</a></li>
+                    <li><a href="#hq-34">HQ34: Assaulter Camp Lv. 33</a></li>
+                    <li><a href="#hq-35">HQ35: Shooter Camp Lv. 34</a></li>
                 </ul>
                 </details>
             </div>
@@ -424,6 +425,7 @@
                 <span data-string="millions">{value}M</span>
                 <span data-string="time">{days}d {hours}h {minutes}m</span>
                 <span data-string="timePrompt">Enter your speed above</span>
+                <span data-string="building">{name} Lv. {level}</span>
                 <span data-string="buildings">HQ{level}: {buildings}</span>
                 <span data-string="noBuildings">None listed</span>
                 <span data-string="separator">, </span>
@@ -441,7 +443,7 @@
                         </div>
                     </div>
                     <div class="table-legend" style="display: flex;">
-                        <span>Resource values are in millions (<strong>M</strong>). Each numbered row shows the cost of upgrading to that HQ level; prerequisite-building upgrades are separate. Total sums the listed HQ costs.</span>
+                        <span>Resource values are in millions (<strong>M</strong>). Each numbered row shows the cost of upgrading to that HQ level; prerequisite-building upgrades are separate. Building 1 and Building 2 must be one level below that row's HQ level. Total sums the listed HQ costs.</span>
                     </div>
                     <div class="table-scroll">
                         <table class="data-table resource-icon-table">
@@ -507,7 +509,7 @@
                     <div class="panel-title">HQ Strategy Notes</div>
                     <ol class="info-list">
                         <li>HQ unlocks most buildings in your base and sets the maximum level for heroes and buildings.</li>
-                        <li>Each HQ level requires specific prerequisite buildings — check Building 1 and Building 2 columns before committing resources.</li>
+                        <li>Each HQ level requires specific prerequisite buildings at one level below the target HQ — check Building 1 and Building 2 columns before committing resources.</li>
                         <li>Resource spikes are visible in the table — plan upgrades around events or bonuses to reduce downtime.</li>
                     </ol>
                 </div>
@@ -522,7 +524,7 @@
             </div>
             <div class="faq-item">
                 <h3>Where are HQ24 and HQ31-35 requirements in the table?</h3>
-                <p>Use the Building 1 and Building 2 columns for prerequisites, then check the Steel column for HQ31-35 planning.</p>
+                <p>Use the Building 1 and Building 2 columns for prerequisites; each must be one level below that HQ level. Then check the Steel column for HQ31-35 planning.</p>
             </div>
             <div class="faq-item">
                 <h3>When does Steel start being required for HQ upgrades?</h3>
@@ -594,7 +596,7 @@
             <a href="disclosure.html">Disclosure</a>
         </div>
     </footer>
-    <script src="hq-upgrade-calculator.js?v=db31300c3d9e" defer></script>
+    <script src="hq-upgrade-calculator.js?v=bbb6b2d63c29" defer></script>
     <script src="analytics.js" defer></script>
     <script src="search-loader.js?v=7a9dbfbd1d00" defer></script>
 </body>
