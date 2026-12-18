@@ -72,7 +72,11 @@
             "dismissSharedPlan": "Dismiss shared plan notice",
             "restoreLevel": "Restore level {level} for {node}",
             "sharedLoadFailed": "Could not load shared plan.",
-            "shareCopied": "Share link copied.",
+            "shareAll": "Share all",
+            "shareScope": "Share all branches",
+            "shareCopied": "Link copied for all branches.",
+            "replaceT10": "Replace your Unit Special Training levels with the T10 calculator levels? Other branches will stay unchanged.",
+            "t10LoadFailed": "Could not load the T10 calculator levels.",
             "sharePrompt": "Copy share link:",
             "shareReady": "Share link ready.",
             "statsDescription": "Current / target / max bonuses for this branch.",
@@ -182,7 +186,11 @@
             "dismissSharedPlan": "Cerrar el aviso del plan compartido",
             "restoreLevel": "Restaurar el nivel {level} de {node}",
             "sharedLoadFailed": "No se ha podido cargar el plan compartido.",
-            "shareCopied": "Enlace para compartir copiado.",
+            "shareAll": "Compartir todo",
+            "shareScope": "Compartir todas las ramas",
+            "shareCopied": "Enlace de todas las ramas copiado.",
+            "replaceT10": "¿Reemplazar tus niveles de Unit Special Training por los de la calculadora T10? Las demás ramas no cambiarán.",
+            "t10LoadFailed": "No se han podido cargar los niveles de la calculadora T10.",
             "sharePrompt": "Copia el enlace para compartir:",
             "shareReady": "Enlace para compartir listo.",
             "statsDescription": "Bonificaciones actuales, objetivo y máximas de esta rama.",
@@ -292,7 +300,11 @@
             "dismissSharedPlan": "Fermer le message du plan partagé",
             "restoreLevel": "Rétablir le niveau {level} de {node}",
             "sharedLoadFailed": "Impossible de charger le plan partagé.",
-            "shareCopied": "Lien de partage copié.",
+            "shareAll": "Tout partager",
+            "shareScope": "Partager toutes les branches",
+            "shareCopied": "Lien copié pour toutes les branches.",
+            "replaceT10": "Remplacer vos niveaux de Unit Special Training par ceux du calculateur T10 ? Les autres branches resteront inchangées.",
+            "t10LoadFailed": "Impossible de charger les niveaux du calculateur T10.",
             "sharePrompt": "Copiez le lien de partage :",
             "shareReady": "Lien de partage prêt.",
             "statsDescription": "Bonus actuels, visés et maximaux de cette branche.",
@@ -560,6 +572,35 @@
         return;
     }
 
+    // Frozen Share v3 slots. Append new rows at the end, even for an existing branch.
+    // Never renumber or reuse a slot. Display order and names do not affect links.
+    var shareSlots = [
+        "unit-special-training fire-up armor-upgrade fast-production mobility-enhancement melee-combat weapon-upgrading stronger-armor shield-upgrade camo-coating propulsion fast-production-2 fire-up-2 armor-upgrade-2 demolition-crew mobility-enhancement-2 melee-combat-2 weapon-upgrading-2 stronger-armor-2 shield-upgrade-2 camo-coating-2 recharge-shield unit-special-training",
+        "army-building combat-policy interceptions field-training camo-coating demolition-crew alloy-plate enhanced-armour aerocraft-material mobility-enhancement melee-combat weapon-upgrading stronger-armor shield-upgrade tactical-cover joint-operation mobile-defense combat-policy-2 interceptions-2 field-training-2 camo-coating-2 fire-up armor-upgrade recharge-shield",
+        "field field-training camo-coating mobility-enhancement melee-combat weapon-upgrading target-training arms-assembly quick-assembly stronger-armor shield-upgrade tactical-cover field-training-2 camo-coating-2 recharge-shield",
+        "peace-shield auto-repair combat-policy interceptions mobility-enhancement melee-combat weapon-upgrading quick-assembly arms-assembly target-training urgent-rescue stronger-armor shield-upgrade tactical-cover combat-policy-2 interceptions-2 recharge-shield",
+        "siege-to-seize demolition-crew joint-operation mobile-defense mobility-enhancement melee-combat weapon-upgrading load-module propulsion quick-assembly arms-assembly target-training demolition-crew-2 stronger-armor shield-upgrade tactical-cover joint-operation-2 mobile-defense-2 recharge-shield",
+        "military-strategies fire-up armor-upgrade joint-operation mobile-defense combat-policy interceptions demolition-crew quick-assembly arms-assembly target-training recharge-shield fire-up-2 armor-upgrade-2 field-training camo-cloating alloy-plate enhanced-armor aerocraft-material",
+        "fully-armed-alliance mechanical-repair piercing-shot tough-shield bazooka hold-fast circuitous-tactics alloy-composite peace-breaker annihilation riders-attack-training assaulters-attack-training shooters-attack-training riders-defense-training assaulters-defense-training shooters-defense-training mechanical-repair-2 repair-kit move-out",
+        "alliance-recognition collect-wood zent-gatherer premium-rewards event-expert augmented-engine transport-capacity-up production-line-expansion fast-production super-rewards incentive-gathering incentive-modified-vehicle incentive-development incentive-equipment incentive-creeps incentive-training incentive-recruiting incentive-killing event-king one-more",
+        "hero-training atk-spec-1 str-train-1 rose-bloom morning-star light-of-order resource-gathering-1 rose-barrier dawns-light shield-of-order cockpit resource-gathering-2 atk-spec-2 str-train-2",
+        "shooter-training combat-policy interceptions weapon-upgrading-lab-26 tactical-cover-lab-26 alert-formation-lab-26 joint-operation mobile-defense field-training camo-coating weapon-upgrading-lab-28 tactical-cover-lab-28 alert-formation-lab-29",
+        "rider-training combat-policy interceptions mobility-enhancement-lab-26 stronger-armor-lab-26 hybrid-armor-lab-26 joint-operation mobile-defense field-training camo-coating mobility-enhancement-lab-28 stronger-armor-lab-28 hybrid-armor-lab-29",
+        "assaulter-training combat-policy interceptions melee-combat-lab-26 shield-upgrade-lab-26 alloy-shield-lab-26 joint-operation mobile-defense field-training camo-coating melee-combat-lab-28 shield-upgrade-lab-28 alloy-shield-lab-29",
+        "tactical-master fire-up armor-upgrade rose-bloom morning-star light-of-order rose-barrier dawn-s-light shield-of-order rapid-casualty-care joint-operation combat-policy field-training mobile-defense interceptions camo-coating recharge-shield rose-bloom-2 morning-star-2 light-of-order-2 rose-barrier-2 dawn-s-light-2 shield-of-order-2 propulsion destruction-crew joint-operation-2 combat-policy-2 field-training-2 mobile-defense-2 interceptions-2 camo-coating-2 recharge-shield-2 crippling-strike bulwark",
+        "steel-age steel-plant farming-technology-1 woodcutter-1 house-renovation-1 smelting-1 wind-drive-1 production-boost-1 emergency-center rapid-casualty-care-1 critical-care-bed-1 skillful-craftsman parallel-work rapid-casualty-care-2 critical-care-bed-2 production-boost-2 farming-technology-2 woodcutter-2 house-renovation-2 smelting-2 wind-drive-2 reservist-camp rapid-casualty-care-3 critical-care-bed-3 combat-readiness",
+        "leaders-will rapid-response joint-operation combat-policy field-training mobile-defense interceptions camo-coating concentrated-fire driving-skills fighting-skills shooting-skills motorcycle-enhancement shield-enhancement armor-enhancement formation-defense rose-bloom morning-star light-of-order rose-barrier dawns-light shield-of-order work-as-one heavy-artillery heavy-armor urgent-rally",
+        "new-home wind-power stacking-technique stock-management-1 shooter-camp underground-deal-1 house-renovation stock-management-2 fast-drive mechanical-parts food-production stock-management-3 wood-harvest vehicle-parts wood-harvest-2 underground-deal-2 wind-power-2 house-renovation-2 advanced-mathematics-1 fast-drive-2 skillful-craftsman-1 stock-management-4 food-production-2 food-gathering advanced-mathematics-1-2 wood-harvest-3 multitasking rider-camp engine-upgrading wind-power-3 food-production-3 wood-harvest-4 assembly-tech emergency-training firearms-assembly firearms-upgrading fighting-skills-1 equipment-enhancement-1 gun-sight-1 multitasking-2 food-gathering-2 wind-power-4 food-production-4 advanced-mathematics-2 skillful-craftsman-2 assembly-tech-2 emergency-training-2 firearms-assembly-2 self-defense-tricks explosion-proof-armor tactical-cover",
+        "shelter-building farming-technology woodcutter food-warehouse centralized-storage skillful-craftsman-1 lead-battery wind-drive-1 anti-theft quick-harvest gold-panning farming-technology-2 woodcutter-2 food-warehouse-2 centralized-storage-2 parallel-work-1 lead-battery-2 wind-drive-1-2 skillful-craftsman-1-2",
+        "elite-troops fire-up armor-upgrade quick-assembly arms-assembly target-training field-training camo-coating mobility-enhancement melee-combat weapon-upgrading stronger-armor shield-upgrade tactical-cover demolition-crew quick-assembly-2 arms-assembly-2 target-training-2 joint-operation mobile-defense combat-policy interceptions",
+        "hq-management anti-theft photovoltaics storage-battery quick-harvest gold-panning rapid-casualty-care farming-technology woodcutter food-warehouse centralized-storage parallel-work-1 skillful-craftsman-1 anti-theft-2 house-renovation wind-drive-1 safe-box lead-battery photovoltaics-2 storage-battery-2 hospital-expansion",
+        "rapid-growth house-renovation wind-drive-1 safe-box lead-battery photovoltaics storage-battery skillful-craftsman-1 quick-harvest gold-panning parallel-work-1 farming-technology woodcutter food-warehouse centralized-storage skillful-craftsman-1-2 hospital-expansion",
+        "army-expansion troop-expansion driving-skills fighting-skills shooting-skills rider-camp-expansion assaulter-camp-expansion shooter-camp-expansion troop-expansion-2 motorcycle-enhancement shield-enhancement armor-enhancement rider-rapid-training assaulter-rapid-training shooter-rapid-training troop-expansion-3 rider-training-optimization assaulter-training-optimization shooter-training-optimization troop-expansion-4 rider-rapid-training-2 assaulter-rapid-training-2 shooter-rapid-training-2 rider-camp-expansion-2 assaulter-camp-expansion-2 shooter-camp-expansion-2 troop-expansion-5"
+    ].flatMap(function (row) {
+        var ids = row.split(" ");
+        var branch = ids.shift();
+        return ids.map(function (id) { return nodeKey(branch, id); });
+    });
     var branches = data.branches;
     var branchById = new Map(branches.map(function (branch) {
         return [branch.id, branch];
@@ -676,15 +717,19 @@
             applySavedState(draft.plan);
         }
         renderShareStatus();
-        var loadedSharedPlan = importShareState() || preview;
+        var imported = importShareState();
+        var loadedSharedPlan = imported || preview;
         if (!loadedSharedPlan && loadedPlan && loadedPlan.v === 3 && !loadedPlan.goals &&
             Object.keys(loadedPlan.targets || {}).length) {
             saveState();
         }
         var requestedBranch = new URLSearchParams(window.location.search).get("branch");
-        if (!loadedSharedPlan && branchById.has(requestedBranch)) {
+        if (!imported && branchById.has(requestedBranch)) {
             state.activeBranchId = requestedBranch;
         }
+        // A resumed tab preview remains editable. Follow new direct links in
+        // that preview without changing personal progress or replaying the hash.
+        if (!imported) importT10Levels();
         entryMode = loadedSharedPlan ? "shared" : (hadSavedProgress ? "saved" : "new");
         window.addEventListener("storage", function (event) {
             if (event.key === STORAGE_KEY || event.key === null) syncSavedPlan();
@@ -857,6 +902,8 @@
             }
         });
         document.querySelector("[data-planner-more]").addEventListener("click", function (event) { openMobileSheet("actions", event.currentTarget); });
+        refs.copyShare.textContent = plannerText("shareAll");
+        refs.copyShare.title = plannerText("shareScope");
         refs.copyShare.addEventListener("click", function () {
             copyShareLink();
         });
@@ -882,7 +929,7 @@
             closeDrawer();
         });
         refs.branchSelect.addEventListener("change", function () {
-            state.activeBranchId = refs.branchSelect.value;
+            selectBranch(refs.branchSelect.value);
             setOverviewVisible(false, false);
             state.selectedKey = null;
             saveState();
@@ -901,7 +948,7 @@
             if (!button) {
                 return;
             }
-            state.activeBranchId = button.getAttribute("data-branch-choice");
+            selectBranch(button.getAttribute("data-branch-choice"));
             setOverviewVisible(false, false);
             state.selectedKey = null;
             refs.branchMenu.hidden = true;
@@ -924,7 +971,7 @@
                 if (!button) {
                     return;
                 }
-                state.activeBranchId = button.getAttribute("data-branch-card");
+                selectBranch(button.getAttribute("data-branch-card"));
                 trackPlannerNavigation("overview_select_branch");
                 setOverviewVisible(false, false);
                 state.selectedKey = null;
@@ -1162,6 +1209,7 @@
             applySavedState(sharedBackup);
             saveState(function (ok) { if (ok) finishPreview(); }, "replace");
         }
+        syncBranchUrl();
         render();
         focusActiveBranch();
     }
@@ -1180,6 +1228,57 @@
         });
     }
 
+    function selectBranch(id) {
+        state.activeBranchId = id;
+        syncBranchUrl();
+    }
+
+    function syncBranchUrl(consumeShare) {
+        var url = new URL(window.location.href);
+        if (consumeShare) {
+            url.searchParams.delete("p");
+            if (url.hash.startsWith("#ust=")) url.hash = "";
+        }
+        if (url.searchParams.has("branch")) url.searchParams.set("branch", state.activeBranchId);
+        if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href);
+    }
+
+    function importT10Levels() {
+        var url = new URL(window.location.href);
+        if (!url.hash.startsWith("#ust=")) return;
+        var payload = url.hash.slice(5);
+        var id = "unit-special-training";
+        var branch = branchById.get(id);
+        var levels = {};
+        try {
+            url.hash = "";
+            window.history.replaceState(window.history.state, "", url.href);
+            if (url.searchParams.has("p") || url.searchParams.get("branch") !== id) return;
+            var rows = JSON.parse(decodeURIComponent(payload));
+            if (!Array.isArray(rows) || !rows.length || rows.length > branch.nodes.length) throw Error();
+            rows.forEach(function (row) {
+                if (!Array.isArray(row) || row.length !== 2 || typeof row[0] !== "string") throw Error();
+                var key = nodeKey(id, row[0]);
+                var item = nodeByKey.get(key);
+                if (!item || levels[key] || !Number.isInteger(row[1]) || row[1] < 1 || row[1] > item.node.maxLevel) throw Error();
+                levels[key] = row[1];
+            });
+        } catch (error) {
+            setStatus(plannerText("t10LoadFailed"));
+            return;
+        }
+
+        var keys = branch.nodes.map(function (node) { return nodeKey(id, node.id); });
+        if (keys.every(function (key) { return getLevel(key) === (levels[key] || 0); })) return;
+        if (keys.some(function (key) { return getLevel(key) || getTarget(key) || state.previousTargets[key]; })
+            && !window.confirm(plannerText("replaceT10"))) return;
+        rememberChange();
+        keys.forEach(function (key) { delete state.levels[key]; });
+        Object.assign(state.levels, levels);
+        rebuildTargets();
+        saveState();
+    }
+
     function importShareState() {
         var params = new URLSearchParams(window.location.search);
         var payload = params.get("p");
@@ -1188,6 +1287,13 @@
         }
         try {
             var decoded = JSON.parse(base64UrlDecode(payload));
+            var compact = decoded.v === 3;
+            if (compact) {
+                // Expand into the same validated row format as v2, keeping goals explicit.
+                decoded.l = unpackLevels(decoded.l);
+                decoded.t = unpackLevels(decoded.t);
+                decoded.v = 2;
+            }
             if (!branchById.has(decoded.b) ||
                 (decoded.view !== undefined && decoded.view !== "tree" && decoded.view !== "table") ||
                 (decoded.a !== undefined && decoded.a !== 0 && decoded.a !== 1) ||
@@ -1213,7 +1319,7 @@
                 state.autoParents = decoded.a !== 0;
                 state.statsOpen = false;
                 state.levels = arrayToLevelMap(decoded.l);
-                readGoals({targets: arrayToLevelMap(decoded.t)});
+                readGoals(compact ? {goals: arrayToLevelMap(decoded.t)} : {targets: arrayToLevelMap(decoded.t)});
 
             } else if (decoded.v === 1) {
                 state.activeBranchId = branchById.has(decoded.b) ? decoded.b : state.activeBranchId;
@@ -1227,9 +1333,7 @@
             undoPlan = null;
             beforeComplete.clear();
             saveState();
-            var url = new URL(window.location.href);
-            url.searchParams.delete("p");
-            window.history.replaceState(window.history.state, "", url.toString());
+            syncBranchUrl(true);
             renderShareStatus();
             return true;
         } catch (error) {
@@ -2656,13 +2760,12 @@
 
     function copyShareLink() {
         var payload = {
-            v: 2,
+            v: 3,
             b: state.activeBranchId,
             view: state.view,
             a: state.autoParents ? 1 : 0,
-            s: state.statsOpen ? 1 : 0,
-            l: levelMapToArray(state.levels),
-            t: levelMapToArray(state.targets)
+            l: packLevels(state.levels),
+            t: packLevels(state.goals)
         };
         var url = new URL(window.location.href);
         url.search = "";
@@ -2862,13 +2965,30 @@
         return out;
     }
 
-    function levelMapToArray(map) {
-        return Object.keys(map).filter(function (key) {
-            return nodeByKey.has(key) && Number(map[key] || 0) > 0;
-        }).sort().map(function (key) {
-            var split = key.indexOf(":");
-            return [key.slice(0, split), key.slice(split + 1), Number(map[key])];
+    // One base-36 digit per stable slot. Future IDs and larger levels travel
+    // as named rows so a data update cannot silently drop a player's progress.
+    function packLevels(map) {
+        var digits = new Array(shareSlots.length).fill("0");
+        var extra = [];
+        Object.keys(map).forEach(function (key) {
+            var level = map[key];
+            if (!level) return;
+            var slot = shareSlots.indexOf(key);
+            if (slot < 0 || level >= 36) extra.push(key.split(":").concat(level));
+            else digits[slot] = level.toString(36);
         });
+        return [digits.join("").replace(/0+$/, "")].concat(extra);
+    }
+
+    function unpackLevels(encoded) {
+        if (!Array.isArray(encoded) || typeof encoded[0] !== "string"
+            || encoded[0].length > shareSlots.length || /[^0-9a-z]/.test(encoded[0])) throw Error();
+        var rows = encoded.slice(1);
+        for (var i = 0; i < encoded[0].length; i++) {
+            var level = parseInt(encoded[0][i], 36);
+            if (level) rows.push(shareSlots[i].split(":").concat(level));
+        }
+        return rows;
     }
 
     function arrayToLevelMap(value) {

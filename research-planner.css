@@ -2825,6 +2825,11 @@ body.planner-modal-open {
     .planner-app .planner-status:empty { display: none; }
 }
 @media (max-width: 640px) {
+    /* Keep the actions button beside both localized labels when they fit
+       on two lines. At enlarged font sizes the controls can still wrap. */
+    .planner-app .planner-branch-controls :is([data-show-overview], [data-copy-share]) {
+        flex: 1 1 min-content;
+    }
     .planner-app .planner-speed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; max-width: none; }
     .planner-app .planner-speed-label { flex: 1 1 min(100%, 11rem); line-height: 1.3; margin: 0; }
     .planner-app #research-speed { min-height: 44px; width: min(32%, 120px); }

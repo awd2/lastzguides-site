@@ -14,7 +14,8 @@
             });
         }
         const done = total - left;
-        const percent = left === 0 ? '100' : (100 * done / total).toFixed(1);
+        // Match the Planner's spent share. Never display 100% before completion.
+        const percent = left === 0 ? '100' : (Math.floor(1000 * done / total) / 10).toFixed(1);
         return { total, done, percent, left, electricity, zent };
     }
 
@@ -47,6 +48,8 @@
     const format = value => value.toLocaleString('en-US');
     const results = Object.fromEntries([...section.querySelectorAll('[data-result]')].map(el => [el.dataset.result, el]));
     const fallback = section.querySelector('textarea');
+    const plannerLink = calculatorId === 'ust-t10' && section.querySelector('.branch-calc-note a');
+    const originalLabel = plannerLink && plannerLink.textContent;
     let tracked = false;
     const sticky = section.querySelector('.branch-calc-sticky');
     const strip = sticky.firstElementChild;
@@ -78,6 +81,12 @@
             row.querySelector('[data-action="minus"]').disabled = level === 0;
             row.querySelector('[data-action="plus"]').disabled = level === costs.length;
             row.querySelector('[data-action="max"]').disabled = level === costs.length;
+        }
+        if (plannerLink) {
+            // Carry exactly what the player entered, even if saving is blocked.
+            const rows = Object.entries(levels).filter(([, level]) => level > 0);
+            plannerLink.hash = rows.length ? 'ust=' + encodeURIComponent(JSON.stringify(rows)) : '';
+            plannerLink.textContent = rows.length ? 'Use these levels in the Research Planner →' : originalLabel;
         }
         const result = calculate(nodes, levels);
         const unlocked = goal + ' unlocked';
