@@ -3030,7 +3030,9 @@
     }
 
     function initials(name) {
-        return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) {
+        // "Interceptions I" must not look like rank II inside the icon.
+        var base = String(name || "?").replace(/\s+\(Lab \d+\)$/, "").replace(/\s+(?:[IVX]+|\d+)$/, "");
+        return base.split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) {
             return part.charAt(0).toUpperCase();
         }).join("");
     }

@@ -4206,14 +4206,11 @@ code {
         display: none;
     }
 
-    .tree-node-title--mobile {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        min-height: 2.2em;
+    .research-branch-guide .tree-node-title--mobile {
+        display: block;
+        overflow-wrap: anywhere;
+        min-height: 2.5em;
         font-size: 0.76rem;
-        line-height: 1.12;
         letter-spacing: -0.01em;
     }
 
