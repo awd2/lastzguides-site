@@ -2353,6 +2353,11 @@ body.planner-modal-open {
     color: #b4b1a8;
 }
 
+.planner-app :is(.node-corner, .flag-button).is-required {
+    color: #8bd9eb;
+    font-weight: 700;
+}
+
 .planner-app .flag-button--icon.is-selected {
     color: #f0cc82;
     background: rgba(211, 168, 78, 0.09);
@@ -2740,7 +2745,17 @@ body.planner-modal-open {
 .planner-app .drawer-remaining .resource-line span { color: inherit; font-size: inherit; font-weight: inherit; }
 .planner-app .drawer-remaining .planner-badge-amount span { color: inherit; font-size: inherit; font-weight: inherit; }
 .planner-app .drawer-target-control { flex: 1 1 240px; }
-.planner-app .drawer-target-cost > .resource-amounts { margin-top: 4px; font-size: 1.1rem; }
+.planner-app .drawer-head .drawer-target-cost {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    text-align: left;
+    line-height: 1.35;
+}
+.planner-app .drawer-target-cost > .resource-amounts { min-width: 0; }
+.planner-app .drawer-target-cost .planner-badge-amount span { color: var(--color-text, #f2eee5); font-size: 1rem; }
 .planner-app .drawer-bonus { margin: 16px 0; }
 .planner-app .drawer-bonus h3 { margin: 0 0 8px; font-size: 0.9rem; }
 .planner-app .drawer-bonus p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 4px 0; font-size: 0.85rem; }
@@ -2769,6 +2784,7 @@ body.planner-modal-open {
 .planner-app #research-speed-error { margin: 4px 0 0; font-size: 0.8rem; color: #ffb4ab; }
 .planner-app .planner-speed-prompt { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: none; color: var(--color-muted, #b4b1a8); font: inherit; font-size: 0.75rem; text-align: left; text-decoration: underline; cursor: pointer; }
 .planner-app .branch-overview-grid > .planner-speed-prompt { grid-column: 1 / -1; }
+.planner-app .branch-progress-note { grid-column: 1 / -1; color: var(--color-muted, #b4b1a8); font-size: .85rem; }
 @media (max-width: 980px) {
     .planner-app .planner-speed { margin-top: 8px; max-width: 22rem; }
 }

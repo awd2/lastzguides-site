@@ -35,7 +35,7 @@
             "table": "Table",
             "stats": "Stats",
             "prereqs": "Prereqs",
-            "autoPrereqs": "Automatically fill prerequisites",
+            "autoPrereqs": "Automatically mark prerequisites as done. Targets always include them.",
             "node": "Node",
             "actions": "Actions",
             "badges": "Badges",
@@ -44,12 +44,11 @@
             "fillPrereqs": "Fill prereqs",
             "targetMax": "Target max",
             "clearTarget": "Clear target",
-            "setTarget": "Set target",
             "clearDone": "Clear done",
             "markDone": "Mark done",
             "selectBranch": "Select branch",
             "branchControls": "Branch view controls",
-            "clearGoal": "Clear target goal",
+            "clearGoal": "Clear targets for this branch",
             "branchStats": "Branch stats",
             "statScale": "current / target / max",
             "prerequisiteWarnings": "Prerequisite warnings",
@@ -77,7 +76,7 @@
             "shareReady": "Share link ready.",
             "statsDescription": "Current / target / max bonuses for this branch.",
             "branchSummary": "{nodes} nodes / {levels} levels",
-            "unlockRequirement": "Unlock: {requirements}",
+            "unlockRequirement": "In-game requirements · {requirements}",
             "labLevel": "Lab Level {level}",
             "nextLevelNeeds": "Level {level} needs: {requirements}",
             "requiredNode": "{node} Lv. {level}",
@@ -88,16 +87,15 @@
             "damagedPlan": "The saved plan could not be read. Use Reset to start over.",
             "t10Unlock": "Final node unlocks T10",
             "numberedLabLevel": "Laboratory {number} Level {level}",
-            "clearNodeTarget": "Clear targets for this branch",
+            "clearNodeTarget": "Clear target for {node}",
             "setNodeMaxTarget": "Set max target for {node}",
             "clearNodeDone": "Clear completed levels for {node}",
             "completeNode": "Complete {node}",
-            "openNodeTarget": "Open {node} details, {amount} target badges",
             "openNodeRemaining": "Open {node} details, {amount} badges left",
             "nodeLevel": "Lv. {done}/{max}",
             "nodeTarget": "target {level}",
             "clearNode": "Clear {node}",
-            "targetLevelCost": "Target Lv {level}",
+            "targetLevelCost": "This node only · to Lv. {level}",
             "setTargetLevel": "Set target level {level}",
             "branchTableTitle": "{branch} Table",
             "branchStatsTitle": "{branch} Stats",
@@ -116,7 +114,7 @@
             "hour": "h",
             "minute": "m",
             "second": "s",
-            "openNodeDetails": "Open {node} details",
+            "openNodeDetails": "Open {node} details, {amount} Zent left",
             "researchSpeed": "Research speed, %",
             "speedPlaceholder": "e.g. 319",
             "speedTip": "In game: open any research, tap ⓘ next to Duration and use the top line, “Research Speed Up”.",
@@ -126,7 +124,15 @@
             "bonus": "Bonus",
             "power": "Power",
             "unlocks": "Unlocks: {name}",
-            "tableDescription": "Node levels, targets and resource costs."
+            "tableDescription": "Node levels, targets and resource costs.",
+            "manualPrereqs": "Mark prerequisites as done yourself. Targets still include them.",
+            "allTargets": "All targets in this branch",
+            "unlockCheck": "These percentages track saved levels and badges spent. Check unlock progress in the game.",
+            "openRequired": "Open {node}, required at Lv. {level}",
+            "requiredLevel": "Required Lv. {level}",
+            "replaceTarget": "Replace the current targets in this branch with {node} Lv. {level}?",
+            "pathLevelCost": "Remaining to Lv. {level} with prerequisites in this branch",
+            "clearLevelTarget": "Clear target level {level}"
         },
         "es": {
             "level": "Nivel",
@@ -139,7 +145,7 @@
             "table": "Tabla",
             "stats": "Estadísticas",
             "prereqs": "Requisitos",
-            "autoPrereqs": "Completar automáticamente los requisitos",
+            "autoPrereqs": "Marcar los requisitos como completados automáticamente. Los objetivos siempre los incluyen.",
             "node": "Tecnología",
             "actions": "Acciones",
             "badges": "Insignias",
@@ -148,7 +154,6 @@
             "fillPrereqs": "Completar requisitos",
             "targetMax": "Objetivo máximo",
             "clearTarget": "Borrar objetivo",
-            "setTarget": "Fijar objetivo",
             "clearDone": "Borrar progreso",
             "markDone": "Marcar como completado",
             "selectBranch": "Seleccionar rama",
@@ -181,7 +186,7 @@
             "shareReady": "Enlace para compartir listo.",
             "statsDescription": "Bonificaciones actuales, objetivo y máximas de esta rama.",
             "branchSummary": "Tecnologías: {nodes} / niveles: {levels}",
-            "unlockRequirement": "Desbloqueo: {requirements}",
+            "unlockRequirement": "Requisitos del juego · {requirements}",
             "labLevel": "Laboratorio de nivel {level}",
             "nextLevelNeeds": "El nivel {level} requiere: {requirements}",
             "requiredNode": "{node} niv. {level}",
@@ -192,16 +197,15 @@
             "damagedPlan": "No se pudo leer el plan guardado. Pulsa Restablecer para empezar de nuevo.",
             "t10Unlock": "El último nodo desbloquea T10",
             "numberedLabLevel": "Laboratorio n.º {number} de nivel {level}",
-            "clearNodeTarget": "Borrar los objetivos de esta rama",
+            "clearNodeTarget": "Borrar el objetivo de {node}",
             "setNodeMaxTarget": "Fijar el nivel máximo como objetivo de {node}",
             "clearNodeDone": "Borrar los niveles completados de {node}",
             "completeNode": "Completar {node}",
-            "openNodeTarget": "Abrir los detalles de {node}, coste del objetivo: {amount} insignias",
             "openNodeRemaining": "Abrir los detalles de {node}, coste restante: {amount} insignias",
             "nodeLevel": "Niv. {done}/{max}",
             "nodeTarget": "objetivo {level}",
             "clearNode": "Borrar el progreso de {node}",
-            "targetLevelCost": "Objetivo niv. {level}",
+            "targetLevelCost": "Solo esta tecnología hasta el nivel {level}",
             "setTargetLevel": "Fijar el nivel {level} como objetivo",
             "branchTableTitle": "Tabla — {branch}",
             "branchStatsTitle": "Estadísticas — {branch}",
@@ -220,7 +224,7 @@
             "hour": "h",
             "minute": "min",
             "second": "s",
-            "openNodeDetails": "Abrir los detalles de {node}",
+            "openNodeDetails": "Abrir los detalles de {node}, quedan {amount} Zent",
             "researchSpeed": "Velocidad de investigación, %",
             "speedPlaceholder": "p. ej. 319",
             "speedTip": "En el juego: abre cualquier investigación, toca ⓘ junto a Duración y usa la primera línea, «Research Speed Up».",
@@ -230,7 +234,15 @@
             "bonus": "Bonificación",
             "power": "Poder",
             "unlocks": "Desbloquea: {name}",
-            "tableDescription": "Niveles de las tecnologías, objetivos y costes de recursos."
+            "tableDescription": "Niveles de las tecnologías, objetivos y costes de recursos.",
+            "manualPrereqs": "Marca los requisitos como completados a mano. Los objetivos los siguen incluyendo.",
+            "allTargets": "Todos los objetivos de esta rama",
+            "unlockCheck": "Estos porcentajes muestran los niveles guardados y las insignias gastadas. Comprueba el desbloqueo en el juego.",
+            "openRequired": "Abrir {node}, se requiere el niv. {level}",
+            "requiredLevel": "Nivel requerido: {level}",
+            "replaceTarget": "¿Sustituir los objetivos de esta rama por {node} de nivel {level}?",
+            "pathLevelCost": "Restante hasta el nivel {level} con los requisitos de esta rama",
+            "clearLevelTarget": "Borrar el objetivo de nivel {level}"
         },
         "fr": {
             "level": "Niveau",
@@ -243,7 +255,7 @@
             "table": "Tableau",
             "stats": "Statistiques",
             "prereqs": "Prérequis",
-            "autoPrereqs": "Compléter automatiquement les prérequis",
+            "autoPrereqs": "Marquer automatiquement les prérequis comme terminés. Les cibles les incluent toujours.",
             "node": "Technologie",
             "actions": "Actions",
             "badges": "Badges",
@@ -252,7 +264,6 @@
             "fillPrereqs": "Compléter les prérequis",
             "targetMax": "Cible maximale",
             "clearTarget": "Effacer la cible",
-            "setTarget": "Définir la cible",
             "clearDone": "Effacer la progression",
             "markDone": "Marquer comme terminé",
             "selectBranch": "Choisir une branche",
@@ -285,7 +296,7 @@
             "shareReady": "Lien de partage prêt.",
             "statsDescription": "Bonus actuels, visés et maximaux de cette branche.",
             "branchSummary": "Technologies : {nodes} / niveaux : {levels}",
-            "unlockRequirement": "Déblocage : {requirements}",
+            "unlockRequirement": "Conditions du jeu · {requirements}",
             "labLevel": "Laboratoire de niveau {level}",
             "nextLevelNeeds": "Le niveau {level} demande : {requirements}",
             "requiredNode": "{node} niv. {level}",
@@ -296,16 +307,15 @@
             "damagedPlan": "Impossible de lire le plan enregistré. Utilisez Réinitialiser pour recommencer.",
             "t10Unlock": "Le dernier nœud débloque T10",
             "numberedLabLevel": "Laboratoire n° {number}, niveau {level}",
-            "clearNodeTarget": "Effacer les cibles de cette branche",
+            "clearNodeTarget": "Effacer la cible de {node}",
             "setNodeMaxTarget": "Définir le niveau maximal comme cible pour {node}",
             "clearNodeDone": "Effacer les niveaux terminés de {node}",
             "completeNode": "Terminer {node}",
-            "openNodeTarget": "Ouvrir les détails de {node}, coût de la cible : {amount} badges",
             "openNodeRemaining": "Ouvrir les détails de {node}, coût restant : {amount} badges",
             "nodeLevel": "Niv. {done}/{max}",
             "nodeTarget": "cible {level}",
             "clearNode": "Effacer la progression de {node}",
-            "targetLevelCost": "Cible niv. {level}",
+            "targetLevelCost": "Ce nœud seul jusqu’au niv. {level}",
             "setTargetLevel": "Définir le niveau {level} comme cible",
             "branchTableTitle": "Tableau — {branch}",
             "branchStatsTitle": "Statistiques — {branch}",
@@ -324,7 +334,7 @@
             "hour": "h",
             "minute": "min",
             "second": "s",
-            "openNodeDetails": "Ouvrir les détails de {node}",
+            "openNodeDetails": "Ouvrir les détails de {node}, {amount} Zent restants",
             "researchSpeed": "Vitesse de recherche, %",
             "speedPlaceholder": "p. ex. 319",
             "speedTip": "Dans le jeu : ouvrez une recherche, touchez ⓘ à côté de Durée et utilisez la première ligne, « Research Speed Up ».",
@@ -334,7 +344,15 @@
             "bonus": "Bonus",
             "power": "Puissance",
             "unlocks": "Débloque : {name}",
-            "tableDescription": "Niveaux des technologies, cibles et coûts en ressources."
+            "tableDescription": "Niveaux des technologies, cibles et coûts en ressources.",
+            "manualPrereqs": "Indiquez vous-même les prérequis terminés. Les cibles les incluent toujours.",
+            "allTargets": "Toutes les cibles de cette branche",
+            "unlockCheck": "Ces pourcentages indiquent les niveaux enregistrés et les badges dépensés. Vérifiez le déblocage en jeu.",
+            "openRequired": "Ouvrir {node}, niv. {level} requis",
+            "requiredLevel": "Niv. {level} requis",
+            "replaceTarget": "Remplacer les cibles de cette branche par {node} niv. {level} ?",
+            "pathLevelCost": "Reste jusqu’au niv. {level}, prérequis de cette branche inclus",
+            "clearLevelTarget": "Effacer la cible de niveau {level}"
         }
     };
     var plannerStatStrings = {
@@ -1397,7 +1415,9 @@
         if (!refs.branchOverview) return;
         // Keep the existing node and its experiment listeners across grid rebuilds.
         if (refs.promo && refs.promoHome) refs.promoHome.before(refs.promo);
-        refs.branchOverview.innerHTML = speedPrompt() + displayBranches.map(function (branch, index) {
+        refs.branchOverview.innerHTML = speedPrompt() +
+            '<span class="branch-progress-note">' + escapeHtml(plannerText("unlockCheck")) + '</span>' +
+            displayBranches.map(function (branch, index) {
             var summary = calculateTotals([branch]);
             return [
                 index === 0 || Boolean(branch.totalBadges) !== Boolean(displayBranches[index - 1].totalBadges) ? '<h3 class="branch-group-label">' + escapeHtml(plannerText(branch.totalBadges ? "badgeResearch" : "noBadgeResearch")) + '</h3>' : "",
@@ -1450,8 +1470,15 @@
         }
 
         var summary = calculateTotals([branch]);
-        var pct = Math.round((branch.totalBadges ? summary.completedBadges / branch.totalBadges : summary.completedLevels / summary.totalLevels) * 100);
+        var levelsRatio = completedRatio(summary.completedLevels, summary.totalLevels);
+        var badgeRatio = completedRatio(summary.completedBadges, branch.totalBadges);
+        var pct = (badgeRatio === null ? levelsRatio : badgeRatio) * 100;
+        var progress = summary.completedLevels ?
+            plannerText("levelsCompleted") + " " + summary.completedLevels + "/" + summary.totalLevels + " · " + formatCompletedPercent(levelsRatio) +
+            (branch.totalBadges ? " · " + plannerText("badgesSpent") + " " + formatCompletedPercent(badgeRatio) : "") :
+            plannerText("branchSummary", { nodes: branch.nodes.length, levels: summary.totalLevels });
         var targetActive = summary.targetLevels > 0;
+        var multipleGoals = branch.nodes.filter(function (node) { return state.goals[nodeKey(branch.id, node.id)]; }).length > 1;
         var viewButtonTarget = !isSmallScreen() && state.view === "table" ? "tree" : "table";
         var viewButtonLabel = plannerText(viewButtonTarget === "tree" ? "map" : "table");
         var viewButtonIcon = viewButtonTarget === "tree" ? "↔" : "☰";
@@ -1459,7 +1486,7 @@
         var mobileControls = [
             '<div class="branch-summary-controls" aria-label="' + escapeAttr(plannerText("branchControls")) + '">',
             '<button type="button" class="planner-tab planner-tool-button" data-view="', viewButtonTarget, '"><span class="tool-icon" aria-hidden="true">', viewButtonIcon, '</span><span>', viewButtonLabel, '</span></button>',
-            '<label class="planner-toggle planner-toggle--toolbar"><input type="checkbox" aria-label="' + escapeAttr(plannerText("autoPrereqs")) + '" data-auto-parents', state.autoParents ? " checked" : "", '><span>' + escapeHtml(plannerText("prereqs")) + '</span></label>',
+            '<label class="planner-toggle planner-toggle--toolbar" title="' + escapeAttr(plannerText("autoPrereqs")) + '"><input type="checkbox" aria-label="' + escapeAttr(plannerText("autoPrereqs")) + '" data-auto-parents', state.autoParents ? " checked" : "", '><span>' + escapeHtml(plannerText("prereqs")) + '</span></label>',
             '<button type="button" class="icon-button planner-tool-button', statsClass, '" data-toggle-stats aria-expanded="', state.statsOpen && !isSmallScreen() ? "true" : "false", '"><span class="tool-icon" aria-hidden="true">▥</span><span>' + escapeHtml(plannerText("stats")) + '</span></button>',
             "</div>"
         ].join("");
@@ -1470,16 +1497,17 @@
             "</div>",
             '<div class="branch-summary-metrics">',
             (summary.completedResources.badgeCost || summary.completedResources.electricityCost || summary.completedResources.zentCost) ? '<span class="branch-summary-metric branch-summary-spent"><span>' + escapeHtml(plannerText("spent")) + '</span><strong>' + resourceAmounts(summary.completedResources, branch.totalBadges > 0, true, false, false, true) + '</strong></span>' : "",
-            '<span class="branch-summary-metric"><span>' + escapeHtml(plannerText("remaining")) + '</span><strong>', resourceAmounts(summary.remainingResources, branch.totalBadges > 0, true, true), '</strong></span>',
-            targetActive ? '<span class="branch-summary-metric branch-summary-goal"><span>' + escapeHtml(plannerText("target")) + '</span><strong>' + resourceAmounts(summary.plannedResources, branch.totalBadges > 0, true) + '</strong><button type="button" class="summary-clear-target" data-action="clear-branch-targets" data-branch-id="' + escapeAttr(branch.id) + '" aria-label="' + escapeAttr(plannerText("clearGoal")) + '">x</button></span>' : "",
+            '<span class="branch-summary-metric"><span>' + escapeHtml(plannerText("finishBranchCost")) + '</span><strong>', resourceAmounts(summary.remainingResources, branch.totalBadges > 0, true, true), '</strong></span>',
+            targetActive ? '<span class="branch-summary-metric branch-summary-goal"><span>' + escapeHtml(plannerText(multipleGoals ? "allTargets" : "target")) + '</span><strong>' + resourceAmounts(summary.plannedResources, branch.totalBadges > 0, true) + '</strong><button type="button" class="summary-clear-target" data-action="clear-branch-targets" data-branch-id="' + escapeAttr(branch.id) + '" aria-label="' + escapeAttr(plannerText("clearGoal")) + '">x</button></span>' : "",
             "</div>",
             mobileControls,
             "</div>",
             '<div class="summary-progress"><span style="width:', pct, '%"></span></div>',
             '<p class="branch-summary-meta">',
-            escapeHtml(plannerText("branchSummary", { nodes: branch.nodes.length, levels: summary.totalLevels })),
+            escapeHtml(progress),
             branch.unlockRequirements.length ? " · " + escapeHtml(plannerText("unlockRequirement", { requirements: branch.unlockRequirements.map(localizeUnlock).join(" + ") })) : "",
             branch.id === "unit-special-training" ? " · " + escapeHtml(plannerText("t10Unlock")) : "",
+            !state.autoParents ? " · " + escapeHtml(plannerText("manualPrereqs")) : "",
             "</p>"
         ].join("");
 
@@ -1631,8 +1659,10 @@
         var done = getLevel(key);
         var target = getTarget(key);
         var progress = node.maxLevel ? Math.round(done / node.maxLevel * 100) : 0;
-        var planned = target > done ? rangeCost(node, done, target) : 0;
-        var remaining = node.totalBadges - costToLevel(node, done);
+        var goal = state.goals[key];
+        var required = target > done && !goal;
+        var remaining = branch.totalBadges ? node.totalBadges - costToLevel(node, done) : rangeCost(node, done, node.maxLevel, "zentCost");
+        var flagLabel = plannerText(required ? "openRequired" : goal ? "clearNodeTarget" : "setNodeMaxTarget", { node: node.name, level: target });
         var classes = [
             "tree-node",
             branch.totalBadges ? "" : "tree-node--no-badges",
@@ -1643,14 +1673,17 @@
         ].filter(Boolean).join(" ");
         return [
             '<article class="', classes, '" style="left:', point.x, 'px;top:', point.y, 'px;">',
-            '<button type="button" class="node-corner node-corner--left', target > done ? " is-selected" : "", '" data-action="', target > done ? "clear-target" : "plan-max", '" data-key="', escapeAttr(key), '" aria-label="', escapeAttr(plannerText(target > done ? "clearNodeTarget" : "setNodeMaxTarget", { node: node.name })), '" title="', escapeAttr(plannerText(target > done ? "clearTarget" : "setTarget")), '">⚑</button>',
+            '<button type="button" class="node-corner node-corner--left', required ? " is-required" : goal ? " is-selected" : "",
+            '" data-action="', required ? "open-required" : goal ? "clear-target" : "plan-max", '" data-key="', escapeAttr(key),
+            '" aria-label="', escapeAttr(flagLabel), '" title="', escapeAttr(flagLabel), '"',
+            required ? "" : ' aria-pressed="' + Boolean(goal) + '"', done >= node.maxLevel ? " disabled" : "", '>', required ? "↳" : "⚑", '</button>',
             '<button type="button" class="node-corner node-corner--right', done >= node.maxLevel ? " is-selected" : "", '" data-action="', "toggle-complete", '" data-key="', escapeAttr(key), '" aria-label="', escapeAttr(plannerText(done >= node.maxLevel ? beforeComplete.has(key) ? "restoreLevel" : "clearNodeDone" : "completeNode", { node: node.name, level: beforeComplete.get(key) })), '" title="', escapeAttr(plannerText(done >= node.maxLevel ? beforeComplete.has(key) ? "restoreLevel" : "clearDone" : "markDone", {node: node.name, level: beforeComplete.get(key)})), '">✓</button>',
-            '<button type="button" class="tree-node-open" data-action="open-node" data-key="', escapeAttr(key), '" aria-label="', escapeAttr(plannerText(branch.totalBadges ? (planned ? "openNodeTarget" : "openNodeRemaining") : "openNodeDetails", { node: node.name, amount: formatNumber(planned || remaining) })), '">',
+            '<button type="button" class="tree-node-open" data-action="open-node" data-key="', escapeAttr(key), '" aria-label="', escapeAttr(plannerText(branch.totalBadges ? "openNodeRemaining" : "openNodeDetails", { node: node.name, amount: formatNumber(remaining) })), '">',
             '<span class="node-hex">', escapeHtml(initials(node.name)), "</span>",
             '<span class="tree-node-title">', escapeHtml(node.name), "</span>",
             '<span class="tree-node-grid">',
             '<span class="node-level-stat"><small>' + escapeHtml(plannerText("level")) + '</small><strong>', done, "/", node.maxLevel, "</strong></span>",
-            '<span class="node-remaining-stat"><small>' + escapeHtml(plannerText("remaining")) + '</small><strong>', (branch.totalBadges ? badgeAmount(remaining) : resourceAmount("zent", rangeCost(node, done, node.maxLevel, "zentCost"), true)), "</strong></span>",
+            '<span class="node-remaining-stat"><small>' + escapeHtml(plannerText("remaining")) + '</small><strong>', (branch.totalBadges ? badgeAmount(remaining) : resourceAmount("zent", remaining, true)), "</strong></span>",
             "</span>",
             '<span class="node-progress"><span style="width:', progress, '%"></span></span>',
             "</button>",
@@ -1672,7 +1705,7 @@
             branch.nodes.map(function (node) {
                 var key = nodeKey(branch.id, node.id);
                 var done = getLevel(key);
-                var target = getTarget(key);
+                var target = state.goals[key] || getTarget(key);
 
 
                 var parents = nextLevelRequirements(branch, node, done) || "-";
@@ -1709,7 +1742,7 @@
             branch.nodes.map(function (node) {
                 var key = nodeKey(branch.id, node.id);
                 var done = getLevel(key);
-                var target = getTarget(key);
+                var target = state.goals[key] || getTarget(key);
 
 
 
@@ -1764,10 +1797,19 @@
         var branch = item.branch;
         var node = item.node;
         var done = getLevel(state.selectedKey);
-        var target = getTarget(state.selectedKey);
-
-
-
+        var goal = state.goals[state.selectedKey];
+        var target = goal || getTarget(state.selectedKey);
+        var level = target || node.maxLevel;
+        var path = {};
+        if (level > done) {
+            path[state.selectedKey] = level;
+            targetAncestors(branch, node, level, path);
+        }
+        var cost = calculateTotals([branch], path).plannedResources;
+        function nodeCost(to) {
+            return '<span class="drawer-target-cost">' + escapeHtml(plannerText("targetLevelCost", { level: to })) +
+                resourceAmounts(nodeResources(node, done, to), branch.totalBadges > 0) + "</span>";
+        }
         var needs = nextLevelRequirements(branch, node, done);
         var pct = node.maxLevel ? Math.round(done / node.maxLevel * 100) : 0;
         refs.drawer.hidden = false;
@@ -1776,9 +1818,11 @@
             '<span class="drawer-icon drawer-icon--hex">', escapeHtml(initials(node.name)), "</span>",
             '<div class="drawer-title">',
             "<p>", escapeHtml(branch.name), "</p><h2 id=\"drawer-title\">", escapeHtml(node.name), "</h2>",
-            '<span>', escapeHtml(plannerText("nodeLevel", { done: done, max: node.maxLevel })), target > done ? " · " + escapeHtml(plannerText("nodeTarget", { level: target })) : "", "</span>",
+            '<span>', escapeHtml(plannerText("nodeLevel", { done: done, max: node.maxLevel })), target > done ? " · " + escapeHtml(plannerText(goal ? "nodeTarget" : "requiredLevel", { level: target })) : "", "</span>",
             "</div>",
-            '<div class="drawer-remaining"><span>' + escapeHtml(plannerText("remaining")) + '</span><strong>', resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0, true, true), "</strong></div>",
+            '<div class="drawer-remaining"><span>' + escapeHtml(plannerText("pathLevelCost", { level: level })) + '</span><strong>', resourceAmounts(cost, branch.totalBadges > 0, true, true), "</strong></div>",
+            level > done && (target || node.parents.length) ? nodeCost(level) : "",
+            level < node.maxLevel ? nodeCost(node.maxLevel) : "",
             "</div>",
             needs ? '<p class="drawer-requirements">' + escapeHtml(needs) + '</p>' : "",
             renderBonus(node, done, target),
@@ -1792,7 +1836,6 @@
             "</div>",
             '<div class="drawer-target-control">',
             '<button type="button" class="mini-button" data-action="plan-max" data-key="', escapeAttr(state.selectedKey), '">' + escapeHtml(plannerText("targetMax")) + '</button>',
-            target > done ? '<span class="drawer-target-cost">' + escapeHtml(plannerText("targetLevelCost", { level: target })) + resourceAmounts(nodeResources(node, done, target), branch.totalBadges > 0) + "</span>" : "",
             "</div>",
             "</div>",
             renderLevelTable(node, state.selectedKey, done, target, branch.totalBadges > 0)
@@ -1804,6 +1847,10 @@
         var showTime = researchSpeed !== null;
         var rows = node.badgeCost.map(function (cost, index) {
             var level = index + 1;
+            var selected = level === state.goals[key];
+            var required = level === target && target > done && !selected;
+            var label = plannerText(selected ? "clearLevelTarget" : "setTargetLevel", { level: level });
+            if (required) label = plannerText("requiredLevel", { level: level }) + " · " + label;
             var resources = resourceAmount("electricity", node.electricityCost[index]) + resourceAmount("zent", node.zentCost[index]);
             var time = showTime ? resourceAmount("time", researchSeconds(node.researchTime[index], researchSpeed)) : "";
             return [
@@ -1814,7 +1861,9 @@
                 showBadges ? '<td class="level-badges">' + badgeAmount(cost) + '</td>' : "",
                 '<td class="level-resources">', resources, '</td>',
                 showTime ? '<td class="level-time">' + time + '</td>' : "",
-                '<td><button type="button" class="flag-button flag-button--icon', level === target && target > done ? " is-selected" : "", '" data-action="target-level" data-key="', escapeAttr(key), '" data-level="', level, '" aria-label="', escapeAttr(plannerText("setTargetLevel", { level: level })), '">⚑</button></td>',
+                '<td><button type="button" class="flag-button flag-button--icon', selected ? " is-selected" : required ? " is-required" : "",
+                '" data-action="target-level" data-key="', escapeAttr(key), '" data-level="', level, '" aria-label="', escapeAttr(label),
+                '" aria-pressed="', selected, '"', level <= done ? " disabled" : "", '>', required ? "↳" : "⚑", '</button></td>',
                 '</tr><tr class="level-mobile-resources', level <= done ? ' is-done' : '', '"><td colspan="', showBadges ? 5 : 4, '"><span class="resource-line resource-line--secondary">', resources, time, '</span></td></tr>'
             ].join("");
         }).join("");
@@ -1918,7 +1967,7 @@
         var level = Number(actionEl.getAttribute("data-level") || 0);
         var applied = false;
 
-        if (action === "open-node" && key) {
+        if ((action === "open-node" || action === "open-required") && key) {
             var wasDrawerOpen = !refs.drawer.hidden;
             if (!isPlannerModalOpen()) {
                 plannerModalReturnFocus = actionEl;
@@ -1987,7 +2036,8 @@
         if (mode === "completed") {
             changed = setCompletedLevel(key, level);
         } else {
-            changed = setTargetLevel(key, level);
+            changed = chooseTargetLevel(key, level);
+            if (!changed) select.value = String(state.goals[key] || getTarget(key));
         }
         if (!changed) {
             return;
@@ -2046,7 +2096,7 @@
         } else if (action === "toggle-level") {
             return setCompletedLevel(key, element.checked ? level : level - 1);
         } else if (action === "target-level") {
-            return setTargetLevel(key, getTarget(key) === level ? 0 : level);
+            return chooseTargetLevel(key, state.goals[key] === level ? 0 : level);
         } else if (action === "inc") {
             return setCompletedLevel(key, done + 1);
         } else if (action === "dec") {
@@ -2054,16 +2104,15 @@
         } else if (action === "max") {
             return setCompletedLevel(key, item.node.maxLevel);
         } else if (action === "clear") {
-            var targetRemoved = done < item.node.maxLevel && getTarget(key) > 0;
+            var targetRemoved = state.goals[key] > 0;
             setCompletedLevel(key, 0);
             delete state.goals[key];
             rebuildTargets();
             return done > 0 || targetRemoved;
         } else if (action === "plan-max") {
-            return setTargetLevel(key, item.node.maxLevel);
+            return chooseTargetLevel(key, item.node.maxLevel);
         } else if (action === "clear-target") {
-            var hadTarget = clearBranchTargets(item.branch.id);
-            return hadTarget;
+            return setTargetLevel(key, 0);
         } else if (action === "complete-parents") {
             if (!completeAncestors(item.branch, item.node, done)) return false;
             rebuildTargets();
@@ -2092,23 +2141,32 @@
         return true;
     }
 
+    function chooseTargetLevel(key, level) {
+        var item = nodeByKey.get(key);
+        if (level > getLevel(key) && !state.goals[key] && item.branch.nodes.some(function (node) {
+            return state.goals[nodeKey(item.branch.id, node.id)];
+        }) && !window.confirm(plannerText("replaceTarget", {node: item.node.name, level: level}))) return false;
+        return setTargetLevel(key, level);
+    }
+
     function setTargetLevel(key, level) {
         var item = nodeByKey.get(key);
         if (!item) {
             return false;
         }
         var next = clampLevel(level, item.node.maxLevel);
-        var previous = getTarget(key);
-        if (next === previous) {
+        var previous = state.goals[key] || 0;
+        if (next === previous || (level !== 0 && next <= getLevel(key))) {
             return false;
         }
-        if (next > getLevel(key)) {
-            clearBranchTargets(item.branch.id);
+        if (next) {
+            if (!previous) clearBranchTargets(item.branch.id);
             state.goals[key] = next;
-            rebuildTargets();
-        } else if (previous > 0) {
-            clearBranchTargets(item.branch.id);
+        } else {
+            delete state.goals[key];
         }
+        delete state.previousTargets[key];
+        rebuildTargets();
         return true;
     }
 
@@ -2139,12 +2197,13 @@
         return changed;
     }
 
-    function targetAncestors(branch, node, level) {
+    function targetAncestors(branch, node, level, targets) {
+        targets = targets || state.targets;
         var changed = false;
         walkRequiredAncestors(branch, node, level, function (parent, requiredLevel) {
             var key = nodeKey(branch.id, parent.id);
-            if (getLevel(key) < requiredLevel && getTarget(key) < requiredLevel) {
-                state.targets[key] = requiredLevel;
+            if (getLevel(key) < requiredLevel && getTarget(key, targets) < requiredLevel) {
+                targets[key] = requiredLevel;
                 changed = true;
             }
         });
@@ -2210,7 +2269,7 @@
         return changed;
     }
 
-    function calculateTotals(branchList) {
+    function calculateTotals(branchList, targets) {
         var totals = {
             completedResources: {badgeCost: 0, electricityCost: 0, zentCost: 0, researchTime: 0},
             plannedResources: {badgeCost: 0, electricityCost: 0, zentCost: 0, researchTime: 0},
@@ -2226,7 +2285,7 @@
             branch.nodes.forEach(function (node) {
                 var key = nodeKey(branch.id, node.id);
                 var done = getLevel(key);
-                var target = getTarget(key);
+                var target = getTarget(key, targets);
                 Object.keys(totals.completedResources).forEach(function (field) {
                     totals.completedResources[field] += rangeCost(node, 0, done, field);
                     totals.plannedResources[field] += rangeCost(node, done, target, field);
@@ -2406,10 +2465,18 @@
 
     function levelSelect(mode, key, value, maxLevel) {
         var options = [];
+        var isTarget = mode === "target";
+        var done = getLevel(key);
+        var required = isTarget && value > done && !state.goals[key];
+        var label = plannerText(isTarget ? "target" : "done") + " – " + nodeByKey.get(key).node.name;
+        if (required) label += " · " + plannerText("requiredLevel", {level: value});
         for (var level = 0; level <= maxLevel; level += 1) {
-            options.push('<option value="' + level + '"' + (level === value ? " selected" : "") + ">" + level + "</option>");
+            var disabled = isTarget && (level === 0 ? required : level <= done);
+            options.push('<option value="' + level + '"' + (level === value ? " selected" : "") + (disabled ? " disabled" : "") + ">" +
+                (isTarget && level === 0 ? state.goals[key] ? escapeHtml(plannerText("clearTarget")) : "—" :
+                    (required && level === value ? "↳ " : "") + level) + "</option>");
         }
-        return '<select aria-label="' + escapeAttr(plannerText(mode === "completed" ? "done" : "target") + " – " + nodeByKey.get(key).node.name) + '" data-level-select="' + mode + '" data-key="' + escapeAttr(key) + '">' + options.join("") + "</select>";
+        return '<select aria-label="' + escapeAttr(label) + '" data-level-select="' + mode + '" data-key="' + escapeAttr(key) + '">' + options.join("") + "</select>";
     }
 
     function miniButton(action, key, label, accessibleLabel, disabled) {
@@ -2452,9 +2519,9 @@
         return item ? clampLevel(Number(state.levels[key] || 0), item.node.maxLevel) : 0;
     }
 
-    function getTarget(key) {
+    function getTarget(key, targets) {
         var item = nodeByKey.get(key);
-        return item ? clampLevel(Number(state.targets[key] || 0), item.node.maxLevel) : 0;
+        return item ? clampLevel(Number((targets || state.targets)[key] || 0), item.node.maxLevel) : 0;
     }
 
     function costToLevel(node, level) {
