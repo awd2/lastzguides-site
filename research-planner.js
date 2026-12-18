@@ -6,7 +6,14 @@
     var STORAGE_KEY = "lastz.researchPlanner.v3";
     var BACKUP_STORAGE_KEY = STORAGE_KEY + ".backup";
     var sharedBackup = null;
+    var saveFailed = false;
+    var loadedPlan = null;
     var beforeComplete = new Map();
+    var undoPlan = null;
+    var previewKey = STORAGE_KEY + ".preview";
+    var preview = false;
+    var conflict = false;
+    var pendingWrites = 0;
     var LEGACY_STORAGE_KEY = "lastz.researchPlanner.v2";
     var LEGACY_NODE_STORAGE_KEY = "lastz.researchPlanner.v1";
     var PLANNER_EVENT_NAME = "planner_use";
@@ -51,6 +58,15 @@
             "completedControls": "Completed level controls",
             "targetsCleared": "Targets cleared.",
             "plannerReset": "Planner reset.",
+            "undo": "Undo",
+            "resetAll": "Reset completed levels and targets in all branches?",
+            "clearAll": "Clear targets in all branches? Completed levels will stay.",
+            "saveShared": "Replace my plan",
+            "confirmReplace": "Replace your saved levels and targets in all branches with this shared plan?",
+            "confirmKeep": "Keep this shared plan and delete the backup of your previous plan?",
+            "otherTab": "Another tab changed your plan. Share this copy to keep it before reloading.",
+            "reloadPlan": "Load saved plan",
+            "sharedPreview": "Shared plan preview. Your saved plan is unchanged.",
             "sharedLoaded": "Shared plan loaded.",
             "restorePlan": "Restore my plan",
             "dismissSharedPlan": "Dismiss shared plan notice",
@@ -63,6 +79,13 @@
             "branchSummary": "{nodes} nodes / {levels} levels",
             "unlockRequirement": "Unlock: {requirements}",
             "labLevel": "Lab Level {level}",
+            "nextLevelNeeds": "Level {level} needs: {requirements}",
+            "requiredNode": "{node} Lv. {level}",
+            "pathRecalculated": "We recalculated your research path.",
+            "restoreTargets": "Restore previous targets",
+            "keepTargets": "Keep new targets",
+            "saveFailed": "Changes could not be saved on this device.",
+            "damagedPlan": "The saved plan could not be read. Use Reset to start over.",
             "t10Unlock": "Final node unlocks T10",
             "numberedLabLevel": "Laboratory {number} Level {level}",
             "clearNodeTarget": "Clear targets for this branch",
@@ -139,6 +162,15 @@
             "completedControls": "Controles del nivel completado",
             "targetsCleared": "Objetivos borrados.",
             "plannerReset": "Planificador restablecido.",
+            "undo": "Deshacer",
+            "resetAll": "¿Restablecer niveles completados y objetivos de todas las ramas?",
+            "clearAll": "¿Borrar objetivos de todas las ramas? Se mantendrán los niveles completados.",
+            "saveShared": "Reemplazar mi plan",
+            "confirmReplace": "¿Reemplazar los niveles y objetivos guardados de todas las ramas por los de este plan compartido?",
+            "confirmKeep": "¿Conservar este plan compartido y eliminar la copia de seguridad de tu plan anterior?",
+            "otherTab": "Otra pestaña modificó tu plan. Comparte esta copia para conservarla antes de volver a cargar.",
+            "reloadPlan": "Cargar plan guardado",
+            "sharedPreview": "Vista previa del plan compartido. Tu plan guardado sigue intacto.",
             "sharedLoaded": "Plan compartido cargado.",
             "restorePlan": "Restaurar mi plan",
             "dismissSharedPlan": "Cerrar el aviso del plan compartido",
@@ -151,6 +183,13 @@
             "branchSummary": "Tecnologías: {nodes} / niveles: {levels}",
             "unlockRequirement": "Desbloqueo: {requirements}",
             "labLevel": "Laboratorio de nivel {level}",
+            "nextLevelNeeds": "El nivel {level} requiere: {requirements}",
+            "requiredNode": "{node} niv. {level}",
+            "pathRecalculated": "Hemos recalculado tu ruta de investigación.",
+            "restoreTargets": "Restaurar objetivos anteriores",
+            "keepTargets": "Conservar nuevos objetivos",
+            "saveFailed": "No se pudieron guardar los cambios en este dispositivo.",
+            "damagedPlan": "No se pudo leer el plan guardado. Pulsa Restablecer para empezar de nuevo.",
             "t10Unlock": "El último nodo desbloquea T10",
             "numberedLabLevel": "Laboratorio n.º {number} de nivel {level}",
             "clearNodeTarget": "Borrar los objetivos de esta rama",
@@ -227,6 +266,15 @@
             "completedControls": "Réglage du niveau terminé",
             "targetsCleared": "Cibles effacées.",
             "plannerReset": "Planificateur réinitialisé.",
+            "undo": "Annuler",
+            "resetAll": "Réinitialiser les niveaux terminés et les objectifs de toutes les branches ?",
+            "clearAll": "Effacer les objectifs de toutes les branches ? Les niveaux terminés seront conservés.",
+            "saveShared": "Remplacer mon plan",
+            "confirmReplace": "Remplacer les niveaux et objectifs enregistrés de toutes les branches par ceux de ce plan partagé ?",
+            "confirmKeep": "Conserver ce plan partagé et supprimer la sauvegarde de votre ancien plan ?",
+            "otherTab": "Votre plan a changé dans un autre onglet. Partagez cette copie pour la conserver avant de recharger.",
+            "reloadPlan": "Charger le plan enregistré",
+            "sharedPreview": "Aperçu du plan partagé. Votre plan enregistré reste intact.",
             "sharedLoaded": "Plan partagé chargé.",
             "restorePlan": "Restaurer mon plan",
             "dismissSharedPlan": "Fermer le message du plan partagé",
@@ -239,6 +287,13 @@
             "branchSummary": "Technologies : {nodes} / niveaux : {levels}",
             "unlockRequirement": "Déblocage : {requirements}",
             "labLevel": "Laboratoire de niveau {level}",
+            "nextLevelNeeds": "Le niveau {level} demande : {requirements}",
+            "requiredNode": "{node} niv. {level}",
+            "pathRecalculated": "Votre parcours de recherche a été recalculé.",
+            "restoreTargets": "Rétablir les objectifs précédents",
+            "keepTargets": "Garder les nouveaux objectifs",
+            "saveFailed": "Impossible d’enregistrer les modifications sur cet appareil.",
+            "damagedPlan": "Impossible de lire le plan enregistré. Utilisez Réinitialiser pour recommencer.",
             "t10Unlock": "Le dernier nœud débloque T10",
             "numberedLabLevel": "Laboratoire n° {number}, niveau {level}",
             "clearNodeTarget": "Effacer les cibles de cette branche",
@@ -499,6 +554,46 @@
     var nodeByKey = new Map();
     var branchMaps = new Map();
 
+    // June–Nov 11 v3 saves and v2 links maxed every parent. These are the
+    // 14 trees shipped then and the only parent lists that differ from Nov 12
+    // (ce201efa, 58bf8577). Never apply this graph to new plans or Done.
+    var preNovemberParents = {
+        "unit-special-training": {},
+        "army-building": {
+            "field-training": ["combat-policy", "interceptions"],
+            "camo-coating": ["combat-policy", "interceptions"],
+            "mobility-enhancement": ["alloy-plate", "enhanced-armour"],
+            "weapon-upgrading": ["enhanced-armour", "aerocraft-material"],
+            "stronger-armor": ["mobility-enhancement", "melee-combat"],
+            "tactical-cover": ["melee-combat", "weapon-upgrading"],
+            "combat-policy-2": ["joint-operation", "mobile-defense"],
+            "interceptions-2": ["joint-operation", "mobile-defense"],
+            "field-training-2": ["combat-policy-2", "interceptions-2"],
+            "camo-coating-2": ["combat-policy-2", "interceptions-2"],
+            "fire-up": ["field-training-2", "camo-coating-2"],
+            "armor-upgrade": ["field-training-2", "camo-coating-2"]
+        },
+        "field": {},
+        "peace-shield": {},
+        "siege-to-seize": {},
+        "military-strategies": {},
+        "fully-armed-alliance": {
+            "mechanical-repair-2": ["riders-defense-training", "assaulters-defense-training"]
+        },
+        "alliance-recognition": {},
+        "hero-training": {
+            "rose-bloom": ["atk-spec-1", "str-train-1"],
+            "light-of-order": ["atk-spec-1", "str-train-1"]
+        },
+        "shooter-training": {},
+        "rider-training": {},
+        "assaulter-training": {},
+        "tactical-master": {
+            "recharge-shield": ["interceptions", "mobile-defense", "camo-coating"]
+        },
+        "steel-age": {}
+    };
+
     branches.forEach(function (branch) {
         var nodes = new Map();
         branch.nodes.forEach(function (node) {
@@ -514,6 +609,9 @@
         autoParents: true,
         statsOpen: false,
         levels: {},
+        // Only goals are user choices. Targets also include the derived path.
+        goals: {},
+        previousTargets: {},
         targets: {},
         selectedKey: null,
         mobileSheet: null
@@ -551,13 +649,29 @@
         var hadSavedProgress = loadState();
         sharedBackup = readJsonStorage(BACKUP_STORAGE_KEY);
         if (!sharedBackup || sharedBackup.v !== 3) sharedBackup = null;
+        var draft = readPreview();
+        if (draft && !sharedBackup) {
+            sharedBackup = draft.original;
+            loadedPlan = draft.base;
+            preview = true;
+            applySavedState(draft.plan);
+        }
         renderShareStatus();
-        var loadedSharedPlan = importShareState();
+        var loadedSharedPlan = importShareState() || preview;
+        if (!loadedSharedPlan && loadedPlan && loadedPlan.v === 3 && !loadedPlan.goals &&
+            Object.keys(loadedPlan.targets || {}).length) {
+            saveState();
+        }
         var requestedBranch = new URLSearchParams(window.location.search).get("branch");
         if (!loadedSharedPlan && branchById.has(requestedBranch)) {
             state.activeBranchId = requestedBranch;
         }
         entryMode = loadedSharedPlan ? "shared" : (hadSavedProgress ? "saved" : "new");
+        window.addEventListener("storage", function (event) {
+            if (event.key === STORAGE_KEY || event.key === null) syncSavedPlan();
+        });
+        window.addEventListener("pageshow", syncSavedPlan);
+        window.addEventListener("focus", syncSavedPlan);
         initResearchSpeed();
         bindActions();
         render();
@@ -650,10 +764,42 @@
             }
         });
         refs.shareStatus.addEventListener("click", function (event) {
-            if (event.target.closest("[data-restore-plan]")) restoreSharedBackup();
-            if (event.target.closest("[data-dismiss-share]")) {
-                discardSharedBackup();
-                refs.copyShare.focus();
+            if (event.target.closest("[data-undo]")) {
+                if (undoChange()) {
+                    saveState();
+                    render();
+                    focusActiveBranch();
+                }
+                return;
+            }
+            if (event.target.closest("[data-reload-plan]")) {
+                syncSavedPlan(true);
+                return;
+            }
+            if (event.target.closest("[data-restore-targets], [data-keep-targets]")) {
+                rememberChange();
+                if (event.target.closest("[data-restore-targets]")) {
+                    Object.assign(state.goals, state.previousTargets);
+                    rebuildTargets();
+                }
+                state.previousTargets = {};
+                saveState();
+                renderShareStatus();
+                render();
+                return;
+            }
+            if (event.target.closest("[data-restore-plan]")) {
+                restoreSharedBackup();
+                return;
+            }
+            if (event.target.closest("[data-use-shared]")) {
+                if (!sharedBackup || !window.confirm(plannerText(preview ? "confirmReplace" : "confirmKeep"))) return;
+                saveState(function (ok) {
+                    if (ok) {
+                        finishPreview();
+                        refs.copyShare.focus();
+                    }
+                }, "replace");
             }
         });
         document.querySelector("[data-planner-more]").addEventListener("click", function (event) { openMobileSheet("actions", event.currentTarget); });
@@ -661,22 +807,25 @@
             copyShareLink();
         });
         refs.clearTargets.addEventListener("click", function () {
-            discardSharedBackup();
-            state.targets = {};
+            if (!Object.keys(state.targets).length || !window.confirm(plannerText("clearAll"))) return;
+            rememberChange();
+            clearAllTargets();
             saveState();
             render();
             setStatus(plannerText("targetsCleared"));
         });
         refs.resetPlanner.addEventListener("click", function () {
-            discardSharedBackup();
-            beforeComplete.clear();
+            var repair = !preview && typeof loadedPlan === "string";
+            if ((!repair && !hasPlannerProgress()) || !window.confirm(plannerText("resetAll"))) return;
+            if (hasPlannerProgress()) rememberChange();
             state.levels = {};
-            state.targets = {};
+            clearAllTargets();
             state.selectedKey = null;
-            saveState();
+            saveState(function (ok) {
+                if (ok) setStatus(plannerText("plannerReset"));
+            }, repair ? "repair" : undefined);
             render();
             closeDrawer();
-            setStatus(plannerText("plannerReset"));
         });
         refs.branchSelect.addEventListener("change", function () {
             state.activeBranchId = refs.branchSelect.value;
@@ -815,7 +964,8 @@
     }
 
     function loadState() {
-        var saved = readJsonStorage(STORAGE_KEY);
+        var saved = loadedPlan = readJsonStorage(STORAGE_KEY);
+        if (typeof saved === "string") return false;
         if (saved && saved.v === 3) {
             applySavedState(saved);
             return hasPlannerProgress();
@@ -825,7 +975,8 @@
         if (legacy && legacy.v === 2) {
             state.activeBranchId = branchById.has(legacy.activeBranchId) ? legacy.activeBranchId : state.activeBranchId;
             state.levels = cleanLevelMap(legacy.levels);
-            state.targets = cleanLevelMap(legacy.targets);
+            state.goals = cleanLevelMap(legacy.targets);
+            rebuildTargets();
             state.autoParents = legacy.autoParents !== false;
             return hasPlannerProgress();
         }
@@ -834,7 +985,8 @@
         if (legacy) {
             state.activeBranchId = branchById.has(legacy.activeBranchId) ? legacy.activeBranchId : state.activeBranchId;
             migrateLegacyMap(legacy.completed, "levels");
-            migrateLegacyMap(legacy.planned, "targets");
+            migrateLegacyMap(legacy.planned, "goals");
+            rebuildTargets();
         }
         return hasPlannerProgress();
     }
@@ -845,27 +997,128 @@
         state.autoParents = saved.autoParents !== false;
         state.statsOpen = false;
         state.levels = cleanLevelMap(saved.levels);
-        state.targets = cleanLevelMap(saved.targets);
+        readGoals(saved);
     }
 
-    function discardSharedBackup() {
-        if (!sharedBackup) return;
+    function readGoals(saved) {
+        state.previousTargets = cleanLevelMap(saved.previousTargets);
+        state.goals = cleanLevelMap(saved.goals || saved.targets);
+        if (!saved.goals) {
+            // v3 saves and v2 links may predate the one-goal UI. Only collapse
+            // an exact legacy path. Even that can match hand-picked levels, so
+            // keep the removed requests in the same atomic record for recovery.
+            branches.forEach(function (branch) {
+                var keys = Object.keys(state.goals).filter(function (key) {
+                    return nodeByKey.get(key).branch === branch && state.goals[key] > getLevel(key);
+                });
+                if (keys.length < 2) return;
+                // Match every saved request, including missing parents already
+                // completed in the game. A subset match could erase a manual goal.
+                var roots = keys.filter(function (root) {
+                    function matches(version) {
+                        var path = {};
+                        walkRequiredAncestors(branch, nodeByKey.get(root).node, state.goals[root], function (parent, level) {
+                            var key = nodeKey(branch.id, parent.id);
+                            if (level > getLevel(key)) path[key] = level;
+                        }, version);
+                        var parents = Object.keys(path);
+                        return parents.length === keys.length - 1 && parents.every(function (key) {
+                            return path[key] === state.goals[key];
+                        });
+                    }
+                    return matches("november") || (preNovemberParents[branch.id] && matches("preNovember"));
+                });
+                if (roots.length !== 1) return;
+                keys.forEach(function (key) {
+                    if (key !== roots[0]) delete state.goals[key];
+                });
+            });
+        }
+        rebuildTargets();
+        if (!saved.goals) {
+            var original = cleanLevelMap(saved.targets);
+            Object.keys(original).forEach(function (key) {
+                if (original[key] > getLevel(key) && original[key] > getTarget(key)) {
+                    state.previousTargets[key] = original[key];
+                }
+            });
+        }
+    }
+
+    function snapshotPlan() {
+        return {
+            v: 3, activeBranchId: state.activeBranchId, view: state.view,
+            viewport: isSmallScreen() ? "mobile" : "desktop",
+            autoParents: state.autoParents, statsOpen: state.statsOpen,
+            levels: Object.assign({}, state.levels), goals: Object.assign({}, state.goals),
+            previousTargets: Object.assign({}, state.previousTargets),
+            targets: Object.assign({}, state.targets)
+        };
+    }
+
+    function rememberChange() {
+        undoPlan = snapshotPlan();
+        beforeComplete.clear();
+    }
+
+    function undoChange() {
+        if (!undoPlan) return false;
+        state.levels = undoPlan.levels;
+        readGoals(undoPlan);
+        undoPlan = null;
+        beforeComplete.clear();
+        return true;
+    }
+
+    function readPreview() {
+        try {
+            var draft = JSON.parse(sessionStorage.getItem(previewKey));
+            return draft && draft.plan && draft.plan.v === 3 ? draft : null;
+        } catch (error) { return null; }
+    }
+
+    function finishPreview() {
+        if (preview) {
+            try { sessionStorage.removeItem(previewKey); } catch (error) { /* Tab storage unavailable. */ }
+        } else {
+            try { localStorage.removeItem(BACKUP_STORAGE_KEY); } catch (error) { /* Keep the fallback. */ }
+        }
         sharedBackup = null;
-        try { localStorage.removeItem(BACKUP_STORAGE_KEY); } catch (error) { /* Storage is optional. */ }
+        preview = false;
+        conflict = saveFailed = false;
+        undoPlan = null;
+        beforeComplete.clear();
         renderShareStatus();
     }
 
     function restoreSharedBackup() {
         if (!sharedBackup) return;
-        applySavedState(sharedBackup);
-        sharedBackup = null;
-        beforeComplete.clear();
-        if (saveState()) {
-            try { localStorage.removeItem(BACKUP_STORAGE_KEY); } catch (error) { /* Storage is optional. */ }
+        if (preview) {
+            var personal = readJsonStorage(STORAGE_KEY);
+            if (personal) loadedPlan = personal;
+            applySavedState(personal && personal.v === 3 ? personal : sharedBackup);
+            finishPreview();
+        } else {
+            // Recover an outstanding backup from the former import flow.
+            applySavedState(sharedBackup);
+            saveState(function (ok) { if (ok) finishPreview(); }, "replace");
         }
         render();
-        renderShareStatus();
         focusActiveBranch();
+    }
+
+    function validShareRows(rows, wholeNodes) {
+        if (!Array.isArray(rows) || rows.length > nodeByKey.size) return false;
+        var seen = new Set();
+        return rows.every(function (row) {
+            if (wholeNodes ? typeof row !== "string" :
+                (!Array.isArray(row) || row.length !== 3 || typeof row[0] !== "string" || typeof row[1] !== "string")) return false;
+            var key = wholeNodes ? row : nodeKey(row[0], row[1]);
+            var item = nodeByKey.get(key);
+            if (!item || seen.has(key)) return false;
+            seen.add(key);
+            return wholeNodes || (Number.isInteger(row[2]) && row[2] > 0 && row[2] <= item.node.maxLevel);
+        });
     }
 
     function importShareState() {
@@ -876,13 +1129,24 @@
         }
         try {
             var decoded = JSON.parse(base64UrlDecode(payload));
-            if (decoded.v !== 1 && decoded.v !== 2) return false;
-            var saved = readJsonStorage(STORAGE_KEY);
-            if (!sharedBackup && saved && saved.v === 3 && (Object.keys(cleanLevelMap(saved.levels)).length || Object.keys(cleanLevelMap(saved.targets)).length)) {
-                try {
-                    localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(saved));
-                    sharedBackup = saved;
-                } catch (error) { /* Storage is optional. */ }
+            if (!branchById.has(decoded.b) ||
+                (decoded.view !== undefined && decoded.view !== "tree" && decoded.view !== "table") ||
+                (decoded.a !== undefined && decoded.a !== 0 && decoded.a !== 1) ||
+                !(decoded.v === 2 ?
+                validShareRows(decoded.l, false) && validShareRows(decoded.t, false) :
+                decoded.v === 1 && validShareRows(decoded.c, true) && validShareRows(decoded.p, true))) {
+                setStatus(plannerText("sharedLoadFailed"));
+                return false;
+            }
+            // Keep personal progress in localStorage. Only the editable preview
+            // lives in the current tab, even after a second import or reload.
+            if (hasPlannerProgress() || sharedBackup) {
+                if (sharedBackup && !preview) {
+                    setStatus(plannerText("sharedLoadFailed"));
+                    return false;
+                }
+                sharedBackup = sharedBackup || loadedPlan || snapshotPlan();
+                preview = true;
             }
             if (decoded.v === 2) {
                 state.activeBranchId = branchById.has(decoded.b) ? decoded.b : state.activeBranchId;
@@ -890,16 +1154,19 @@
                 state.autoParents = decoded.a !== 0;
                 state.statsOpen = false;
                 state.levels = arrayToLevelMap(decoded.l);
-                state.targets = arrayToLevelMap(decoded.t);
+                readGoals({targets: arrayToLevelMap(decoded.t)});
 
             } else if (decoded.v === 1) {
                 state.activeBranchId = branchById.has(decoded.b) ? decoded.b : state.activeBranchId;
                 state.levels = {};
-                state.targets = {};
+                clearAllTargets();
                 migrateLegacyMap(arrayToBooleanMap(decoded.c), "levels");
-                migrateLegacyMap(arrayToBooleanMap(decoded.p), "targets");
+                migrateLegacyMap(arrayToBooleanMap(decoded.p), "goals");
+                rebuildTargets();
 
             }
+            undoPlan = null;
+            beforeComplete.clear();
             saveState();
             var url = new URL(window.location.href);
             url.searchParams.delete("p");
@@ -912,30 +1179,109 @@
         return false;
     }
 
-    function saveState() {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                v: 3,
-                activeBranchId: state.activeBranchId,
-                view: state.view,
-                viewport: isSmallScreen() ? "mobile" : "desktop",
-                autoParents: state.autoParents,
-                statsOpen: state.statsOpen,
-                levels: state.levels,
-                targets: state.targets
-            }));
-            return true;
-        } catch (error) {
-            return false;
+    function syncSavedPlan(force) {
+        if (pendingWrites || (force !== true && (saveFailed || sharedBackup))) return;
+        var incoming;
+        try { incoming = readStoredPlan(); } catch (error) { return; }
+        // Only an explicit reload can discard this tab's copy after another
+        // tab cleared site data. A failed storage read never means "empty".
+        if (force !== true && (!incoming || incoming.v !== 3 || JSON.stringify(incoming) === JSON.stringify(loadedPlan))) return;
+        var branch = state.activeBranchId, view = state.view;
+        loadedPlan = incoming;
+        applySavedState(incoming && incoming.v === 3 ? incoming : {goals: {}, autoParents: state.autoParents});
+        state.activeBranchId = branch;
+        state.view = view;
+        if (force === true && sharedBackup) finishPreview();
+        conflict = saveFailed = false;
+        undoPlan = null;
+        beforeComplete.clear();
+        renderShareStatus();
+        render();
+    }
+
+    // Independent branch edits commute. For the same branch keep both copies
+    // and offer a choice, including when a reset races a second edit.
+    function mergeOtherBranches(current, plan) {
+        if (!current || current.v !== 3 || !current.goals ||
+            (loadedPlan && !loadedPlan.goals)) return false;
+        var fields = ["levels", "goals", "previousTargets"];
+        function changedBranches(candidate) {
+            var changed = new Set();
+            fields.forEach(function (field) {
+                var old = loadedPlan && loadedPlan[field] || {};
+                var next = candidate[field] || {};
+                Object.keys(Object.assign({}, old, next)).forEach(function (key) {
+                    if (old[key] !== next[key]) changed.add(key.split(":")[0]);
+                });
+            });
+            return changed;
         }
+        var remote = changedBranches(current);
+        var local = changedBranches(plan);
+        if (Array.from(remote).some(function (branch) { return local.has(branch); })) return false;
+        fields.forEach(function (field) {
+            var incoming = cleanLevelMap(current[field]);
+            nodeByKey.forEach(function (item, key) {
+                if (!remote.has(item.branch.id)) return;
+                if (incoming[key]) state[field][key] = incoming[key];
+                else delete state[field][key];
+            });
+        });
+        if (loadedPlan && plan.autoParents === loadedPlan.autoParents) state.autoParents = current.autoParents;
+        undoPlan = null;
+        beforeComplete.clear();
+        rebuildTargets();
+        return true;
+    }
+
+    function saveState(afterSave, intent) {
+        var replace = intent === "replace";
+        function write() {
+            var ok = false;
+            try {
+                var plan = snapshotPlan();
+                if (preview && !replace) {
+                    sessionStorage.setItem(previewKey, JSON.stringify({original: sharedBackup, base: loadedPlan, plan: plan}));
+                    ok = true;
+                } else {
+                    var current = readStoredPlan();
+                    conflict = JSON.stringify(current) !== JSON.stringify(loadedPlan);
+                    if (conflict && !intent && mergeOtherBranches(current, plan)) {
+                        conflict = false;
+                        plan = snapshotPlan();
+                        render();
+                    }
+                    if (!conflict && (typeof current !== "string" || intent === "repair")) {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+                        loadedPlan = plan;
+                        ok = true;
+                    }
+                }
+            } catch (error) { /* Always leave an unsaved plan available to copy. */ }
+            saveFailed = !ok;
+            renderShareStatus();
+            if (afterSave) afterSave(ok);
+            return ok;
+        }
+        // Serialize the read/compare/write across tabs. A conflict keeps both
+        // versions available instead of overwriting a newer plan or a reset.
+        if ((!preview || replace) && typeof navigator !== "undefined" && navigator.locks) {
+            pendingWrites++;
+            navigator.locks.request(STORAGE_KEY, function () {
+                pendingWrites--;
+                write();
+            }).catch(function () {
+                pendingWrites = Math.max(0, pendingWrites - 1);
+                saveFailed = true;
+                renderShareStatus();
+            });
+            return;
+        }
+        return write();
     }
 
     function render(control) {
         var focus = plannerFocus(control || document.activeElement);
-        var changedTargets = normalizeTargetPrerequisites();
-        if (changedTargets) {
-            saveState();
-        }
         renderBranchSelect();
         renderBranchOverview();
         renderBranchWorkspace();
@@ -1329,9 +1675,7 @@
                 var target = getTarget(key);
 
 
-                var parents = node.parents && node.parents.length ? node.parents.map(function (parentId) {
-                    return findNodeName(branch, parentId);
-                }).join(", ") : "-";
+                var parents = nextLevelRequirements(branch, node, done) || "-";
                 return [
                     '<tr class="', done >= node.maxLevel ? "is-complete" : "", target > done ? " has-target" : "", '">',
                     '<td><button type="button" class="table-node-name" data-action="open-node" data-key="', escapeAttr(key), '">', escapeHtml(node.name), "</button></td>",
@@ -1340,9 +1684,9 @@
                     "<td>", resourceAmounts(nodeResources(node, 0, done), branch.totalBadges > 0, true, false, false, true), "</td>",
                     "<td>", resourceAmounts(nodeResources(node, done, target), branch.totalBadges > 0), "</td>",
                     "<td>", resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0), "</td>",
-                    "<td>", escapeHtml(parents), "</td>",
+                    '<td class="table-requirements">', escapeHtml(parents), "</td>",
                     '<td><div class="row-actions">',
-                    miniButton("complete-parents", key, plannerText("fillPrereqs")),
+                    miniButton("complete-parents", key, plannerText("fillPrereqs"), null, !done),
                     miniButton("max", key, plannerText("max")),
                     miniButton("clear", key, plannerText("clear")),
                     "</div></td>",
@@ -1385,7 +1729,7 @@
                     '<span>' + escapeHtml(plannerText("remaining")) + resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0) + '</span>',
                     "</div>",
                     '<div class="row-actions">',
-                    miniButton("complete-parents", key, plannerText("fillPrereqs")),
+                    miniButton("complete-parents", key, plannerText("fillPrereqs"), null, !done),
                     miniButton("max", key, plannerText("max")),
                     miniButton("clear", key, plannerText("clear")),
                     "</div>",
@@ -1394,6 +1738,19 @@
             }).join(""),
             "</div>"
         ].join("");
+    }
+
+    function nextLevelRequirements(branch, node, done) {
+        if (done >= node.maxLevel) return "";
+        var requirements = node.labLevel ? [plannerText("labLevel", {level: node.labLevel})] : [];
+        (node.parents || []).forEach(function (id) {
+            var parent = branchMaps.get(branch.id).get(id);
+            var level = requiredParentLevel(node, parent, done + 1);
+            if (level) requirements.push(plannerText("requiredNode", {node: parent.name, level: level}));
+        });
+        return requirements.length ? plannerText("nextLevelNeeds", {
+            level: done + 1, requirements: requirements.join(" · ")
+        }) : "";
     }
 
     function renderDrawer() {
@@ -1411,6 +1768,7 @@
 
 
 
+        var needs = nextLevelRequirements(branch, node, done);
         var pct = node.maxLevel ? Math.round(done / node.maxLevel * 100) : 0;
         refs.drawer.hidden = false;
         refs.drawerContent.innerHTML = [
@@ -1422,6 +1780,7 @@
             "</div>",
             '<div class="drawer-remaining"><span>' + escapeHtml(plannerText("remaining")) + '</span><strong>', resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0, true, true), "</strong></div>",
             "</div>",
+            needs ? '<p class="drawer-requirements">' + escapeHtml(needs) + '</p>' : "",
             renderBonus(node, done, target),
             '<div class="drawer-progress"><span style="width:', pct, '%"></span></div>',
             '<div class="drawer-quick">',
@@ -1573,6 +1932,7 @@
             return;
         }
         if (action === "clear-branch-targets" && branchId) {
+            rememberChange();
             clearBranchTargets(branchId);
             saveState();
             render(actionEl);
@@ -1583,9 +1943,11 @@
             if (!applied) {
                 return;
             }
-            var persisted = saveState();
+            var source = state.view === "table" ? "table_node" : "tree_node";
             render(actionEl);
-            if (persisted) trackMeaningfulUse(state.view === "table" ? "table_node" : "tree_node");
+            saveState(function (persisted) {
+                if (persisted) trackMeaningfulUse(source);
+            });
         }
     }
 
@@ -1620,6 +1982,7 @@
         if (!key || !nodeByKey.has(key)) {
             return;
         }
+        var previous = snapshotPlan();
         var changed = false;
         if (mode === "completed") {
             changed = setCompletedLevel(key, level);
@@ -1629,9 +1992,12 @@
         if (!changed) {
             return;
         }
-        var persisted = saveState();
+        undoPlan = previous;
+        beforeComplete.clear();
         render(select);
-        if (persisted) trackMeaningfulUse(mode === "completed" ? "level_select" : "target_select");
+        saveState(function (persisted) {
+            if (persisted) trackMeaningfulUse(mode === "completed" ? "level_select" : "target_select");
+        });
     }
 
     function getTreeScrollPosition() {
@@ -1655,6 +2021,18 @@
     }
 
     function applyNodeAction(action, key, level, element) {
+        if (action === "toggle-complete" && beforeComplete.has(key)) return undoChange();
+        var prev = undoPlan;
+        var prevComplete = beforeComplete;
+        beforeComplete = new Map();
+        rememberChange();
+        if (changeNode(action, key, level, element)) return true;
+        undoPlan = prev;
+        beforeComplete = prevComplete;
+        return false;
+    }
+
+    function changeNode(action, key, level, element) {
         var item = nodeByKey.get(key);
         var done = getLevel(key);
         if (action === "toggle-complete") {
@@ -1664,8 +2042,7 @@
                 beforeComplete.set(key, previous);
                 return changed;
             }
-            var restore = beforeComplete.has(key) ? beforeComplete.get(key) : 0;
-            return setCompletedLevel(key, restore);
+            return setCompletedLevel(key, 0);
         } else if (action === "toggle-level") {
             return setCompletedLevel(key, element.checked ? level : level - 1);
         } else if (action === "target-level") {
@@ -1678,9 +2055,9 @@
             return setCompletedLevel(key, item.node.maxLevel);
         } else if (action === "clear") {
             var targetRemoved = done < item.node.maxLevel && getTarget(key) > 0;
-            if (targetRemoved) discardSharedBackup();
             setCompletedLevel(key, 0);
-            delete state.targets[key];
+            delete state.goals[key];
+            rebuildTargets();
             return done > 0 || targetRemoved;
         } else if (action === "plan-max") {
             return setTargetLevel(key, item.node.maxLevel);
@@ -1688,7 +2065,8 @@
             var hadTarget = clearBranchTargets(item.branch.id);
             return hadTarget;
         } else if (action === "complete-parents") {
-            completeAncestors(item.branch, item.node);
+            if (!completeAncestors(item.branch, item.node, done)) return false;
+            rebuildTargets();
             return true;
         }
     }
@@ -1703,19 +2081,14 @@
         if (previous === next) {
             return false;
         }
-        discardSharedBackup();
         beforeComplete.delete(key);
         if (next > 0) {
             state.levels[key] = next;
         } else {
             delete state.levels[key];
         }
-        if (getTarget(key) <= next) {
-            delete state.targets[key];
-        }
-        if (state.autoParents && next > previous) {
-            completeAncestors(item.branch, item.node, next);
-        }
+        if (state.autoParents && next > previous) completeAncestors(item.branch, item.node, next);
+        rebuildTargets();
         return true;
     }
 
@@ -1730,51 +2103,45 @@
             return false;
         }
         if (next > getLevel(key)) {
-            discardSharedBackup();
             clearBranchTargets(item.branch.id);
-            state.targets[key] = next;
-            targetAncestors(item.branch, item.node, next);
-        } else {
-            if (previous > 0) {
-                clearBranchTargets(item.branch.id);
-            } else {
-                delete state.targets[key];
-            }
+            state.goals[key] = next;
+            rebuildTargets();
+        } else if (previous > 0) {
+            clearBranchTargets(item.branch.id);
         }
         return true;
     }
 
-    function normalizeTargetPrerequisites() {
+    function rebuildTargets() {
+        state.targets = {};
+        Object.keys(state.goals).forEach(function (key) {
+            var item = nodeByKey.get(key);
+            var level = state.goals[key];
+            if (level <= getLevel(key)) {
+                delete state.goals[key];
+                return;
+            }
+            state.targets[key] = Math.max(getTarget(key), level);
+            targetAncestors(item.branch, item.node, level);
+        });
+    }
+
+    function completeAncestors(branch, node, level) {
         var changed = false;
-        branches.forEach(function (branch) {
-            branch.nodes.forEach(function (node) {
-                var key = nodeKey(branch.id, node.id);
-                var target = getTarget(key);
-                if (target > getLevel(key)) {
-                    changed = targetAncestors(branch, node, target) || changed;
-                }
-            });
+        walkRequiredAncestors(branch, node, level, function (parent, requiredLevel) {
+            var key = nodeKey(branch.id, parent.id);
+            if (getLevel(key) < requiredLevel) {
+                beforeComplete.delete(key);
+                state.levels[key] = requiredLevel;
+                changed = true;
+            }
         });
         return changed;
     }
 
-    function completeAncestors(branch, node, level) {
-        walkRequiredAncestors(branch, node, level || node.maxLevel, function (parent, requiredLevel) {
-            var key = nodeKey(branch.id, parent.id);
-            if (getLevel(key) < requiredLevel) {
-                discardSharedBackup();
-                state.levels[key] = requiredLevel;
-            }
-            if (getTarget(key) <= requiredLevel) {
-                if (getTarget(key) > 0) discardSharedBackup();
-                delete state.targets[key];
-            }
-        });
-    }
-
     function targetAncestors(branch, node, level) {
         var changed = false;
-        walkRequiredAncestors(branch, node, level || node.maxLevel, function (parent, requiredLevel) {
+        walkRequiredAncestors(branch, node, level, function (parent, requiredLevel) {
             var key = nodeKey(branch.id, parent.id);
             if (getLevel(key) < requiredLevel && getTarget(key) < requiredLevel) {
                 state.targets[key] = requiredLevel;
@@ -1786,19 +2153,27 @@
 
     function requiredParentLevel(child, parent, childRequiredLevel) {
         var link = child.requires.find(function (item) { return item.id === parent.id; });
-        return childRequiredLevel >= (link.from || 1) ? link.level : 0;
+        var steps = childRequiredLevel - (link.from || 1) + 1;
+        if (steps <= 0) return 0;
+        return link.follow ? Math.min(steps, link.level) : link.level;
     }
 
-    function walkRequiredAncestors(branch, node, level, callback) {
+    function walkRequiredAncestors(branch, node, level, callback, legacy) {
+        if (!level) return;
         var nodeMap = branchMaps.get(branch.id);
         var bestRequired = new Map();
+        var oldParents = legacy === "preNovember" && preNovemberParents[branch.id];
         function visit(current, currentRequiredLevel) {
-            (current.parents || []).forEach(function (parentId) {
+            var parents = oldParents && oldParents[current.id] || current.parents;
+            (parents || []).forEach(function (parentId) {
                 if (!nodeMap.has(parentId)) {
                     return;
                 }
                 var parent = nodeMap.get(parentId);
-                var requiredLevel = requiredParentLevel(current, parent, currentRequiredLevel);
+                var requiredLevel = oldParents ? parent.maxLevel : requiredParentLevel(current, parent, currentRequiredLevel);
+                if (legacy === "november" && requiredLevel) {
+                    requiredLevel = current.requires.find(function (link) { return link.id === parentId; }).level;
+                }
                 var previous = bestRequired.get(parentId) || 0;
                 if (requiredLevel <= previous) {
                     return;
@@ -1811,6 +2186,12 @@
         visit(node, clampLevel(level, node.maxLevel));
     }
 
+    function clearAllTargets() {
+        state.goals = {};
+        state.previousTargets = {};
+        state.targets = {};
+    }
+
     function clearBranchTargets(branchId) {
         var branch = branchById.get(branchId);
         var changed = false;
@@ -1819,12 +2200,13 @@
         }
         branch.nodes.forEach(function (node) {
             var key = nodeKey(branch.id, node.id);
+            delete state.goals[key];
+            delete state.previousTargets[key];
             if (state.targets[key]) {
                 delete state.targets[key];
                 changed = true;
             }
         });
-        if (changed) discardSharedBackup();
         return changed;
     }
 
@@ -2284,11 +2666,24 @@
         }
     }
 
+    // Keep an unreadable record as an opaque string. Only confirmed Reset
+    // may replace the exact bytes seen on load. Storage access errors must
+    // still reach the save handler, never masquerade as an empty plan.
+    function readStoredPlan() {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw == null) return null;
+        try {
+            var plan = JSON.parse(raw);
+            if (plan && plan.v === 3) return plan;
+        } catch (error) { /* Preserve the unreadable value until Reset. */ }
+        return raw;
+    }
+
     function readJsonStorage(key) {
         try {
+            if (key === STORAGE_KEY) return readStoredPlan();
             return JSON.parse(localStorage.getItem(key) || "null");
         } catch (error) {
-            try { localStorage.removeItem(key); } catch (storageError) { /* Storage is optional. */ }
             return null;
         }
     }
@@ -2445,9 +2840,19 @@
     }
 
     function renderShareStatus(message) {
-        refs.shareStatus.innerHTML = (sharedBackup ? escapeHtml(plannerText("sharedLoaded")) +
-            ' <button type="button" class="planner-restore" data-restore-plan>' + escapeHtml(plannerText("restorePlan")) + '</button>' +
-            ' <button type="button" class="planner-dismiss" data-dismiss-share aria-label="' + escapeAttr(plannerText("dismissSharedPlan")) + '">×</button> ' : "") + escapeHtml(message || "");
+        var recovery = Object.keys(state.previousTargets).length ? escapeHtml(plannerText("pathRecalculated")) +
+            ' <button type="button" class="planner-restore" data-restore-targets>' + escapeHtml(plannerText("restoreTargets")) + '</button>' +
+            ' <button type="button" class="planner-restore" data-keep-targets>' + escapeHtml(plannerText("keepTargets")) + '</button> ' : "";
+        if (typeof loadedPlan === "string") recovery += escapeHtml(plannerText("damagedPlan")) + " ";
+        refs.shareStatus.innerHTML = recovery +
+            (undoPlan ? '<button type="button" class="planner-restore" data-undo>↶ ' + escapeHtml(plannerText("undo")) + '</button> ' : "") +
+            (conflict ? escapeHtml(plannerText("otherTab")) +
+                ' <button type="button" class="planner-restore" data-reload-plan>' + escapeHtml(plannerText("reloadPlan")) + '</button> ' :
+                saveFailed ? escapeHtml(plannerText("saveFailed")) + " " : "") +
+            (sharedBackup ? escapeHtml(plannerText(preview ? "sharedPreview" : "sharedLoaded")) +
+                ' <button type="button" class="planner-restore" data-restore-plan>' + escapeHtml(plannerText("restorePlan")) + '</button>' +
+                ' <button type="button" class="planner-restore" data-use-shared>' + escapeHtml(plannerText("saveShared")) + '</button> ' : "") +
+            escapeHtml(message || "");
     }
 
     function setStatus(message) {

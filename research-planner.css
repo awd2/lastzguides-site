@@ -2718,6 +2718,17 @@ body.planner-modal-open {
 .planner-app .branch-summary-metrics > .branch-summary-metric { align-items: start; white-space: normal; }
 .planner-app .branch-summary-metric > strong { min-width: 0; }
 .planner-app .branch-card > .resource-amounts { margin-top: 6px; }
+.planner-app .drawer-requirements,
+.planner-app .planner-table .table-requirements {
+    color: var(--color-muted, #b4b1a8);
+    font-size: max(13px, 0.8125rem);
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.planner-app .drawer-requirements { margin: 8px 0; }
+.planner-app .planner-table .table-requirements { min-width: 13em; }
 .planner-app .planner-table .resource-line { gap: 4px 8px; }
 .planner-app .drawer-head { grid-template-columns: 72px minmax(0, 1fr); }
 .planner-app .drawer-remaining { grid-column: 1 / -1; text-align: left; min-width: 0; }
