@@ -3,6 +3,7 @@
 
     var SPEED_STORAGE_KEY = "lastz.researchPlanner.speed";
     var researchSpeed = null;
+    var tableLauncher = null;
     var STORAGE_KEY = "lastz.researchPlanner.v3";
     var BACKUP_STORAGE_KEY = STORAGE_KEY + ".backup";
     var sharedBackup = null;
@@ -721,13 +722,46 @@
             if (saved !== null && parseResearchSpeed(saved) !== null) refs.speedInput.value = saved;
         } catch (error) { /* Storage is optional. */ }
         researchSpeed = parseResearchSpeed(refs.speedInput.value);
+        // A blur between pointerdown and click must not replace the pressed
+        // control. Also cover a debounce that expires during a long press.
+        var pressing = false;
+        var finishTimer;
+        function commitSpeed(event) {
+            if (pressing) return;
+            if (event && event.relatedTarget) {
+                // Let Tab land before render takes the focus snapshot.
+                window.clearTimeout(updateResearchSpeed.timer);
+                updateResearchSpeed.timer = window.setTimeout(updateResearchSpeed, 0);
+            } else {
+                updateResearchSpeed();
+            }
+        }
+        document.addEventListener("pointerdown", function (event) {
+            if (document.activeElement === refs.speedInput && event.target !== refs.speedInput) {
+                pressing = true;
+                window.clearTimeout(finishTimer);
+                window.clearTimeout(updateResearchSpeed.timer);
+            }
+        }, true);
+        function finishPress(event) {
+            if (!pressing) return;
+            window.clearTimeout(finishTimer);
+            // A drag or native control can release without dispatching click.
+            finishTimer = window.setTimeout(function () {
+                pressing = false;
+                updateResearchSpeed();
+            }, event.type === "pointerup" ? 500 : 0);
+        }
+        document.addEventListener("pointerup", finishPress, true);
+        document.addEventListener("pointercancel", finishPress, true);
+        document.addEventListener("click", finishPress, true);
         refs.speedInput.addEventListener("input", function () {
             window.clearTimeout(updateResearchSpeed.timer);
             // A trailing decimal separator is still being typed; retain valid times.
             if (/^\d+[.,]$/.test(refs.speedInput.value.trim())) return;
-            updateResearchSpeed.timer = window.setTimeout(updateResearchSpeed, 500);
+            updateResearchSpeed.timer = window.setTimeout(commitSpeed, 500);
         });
-        refs.speedInput.addEventListener("blur", updateResearchSpeed);
+        refs.speedInput.addEventListener("blur", commitSpeed);
         document.addEventListener("click", function (event) {
             if (!event.target.closest('[data-add-speed]')) return;
             if (state.selectedKey) closeDrawer();
@@ -738,6 +772,7 @@
 
     function updateResearchSpeed() {
         window.clearTimeout(updateResearchSpeed.timer);
+        var previousSpeed = researchSpeed;
         var raw = refs.speedInput.value;
         researchSpeed = parseResearchSpeed(raw.replace(/[.,]$/, ""));
         var invalid = raw.trim() !== "" && researchSpeed === null;
@@ -747,7 +782,7 @@
             if (researchSpeed === null) localStorage.removeItem(SPEED_STORAGE_KEY);
             else localStorage.setItem(SPEED_STORAGE_KEY, String(researchSpeed));
         } catch (error) { /* Storage is optional. */ }
-        render();
+        if (previousSpeed !== researchSpeed) render();
     }
 
     function speedPrompt() {
@@ -773,6 +808,7 @@
             setOverviewVisible(false);
         });
         document.addEventListener("keydown", function (event) {
+            if (isPlannerModalOpen()) return;
             if (event.key === "Escape" && !refs.branchMenu.hidden) {
                 refs.branchMenu.hidden = true;
                 refs.branchMenuButton.setAttribute("aria-expanded", "false");
@@ -852,9 +888,11 @@
             saveState();
             closeDrawer();
             render();
+            focusActiveBranch();
         });
         refs.branchMenuButton.addEventListener("click", function () {
             var open = refs.branchMenu.hidden;
+            if (open) sizeBranchMenu();
             refs.branchMenu.hidden = !open;
             refs.branchMenuButton.setAttribute("aria-expanded", String(open));
         });
@@ -871,6 +909,7 @@
             saveState();
             closeDrawer();
             render();
+            focusActiveBranch();
         });
         document.addEventListener("click", function (event) {
             if (refs.branchMenu.hidden || event.target.closest(".branch-picker")) {
@@ -925,9 +964,11 @@
         document.addEventListener("keydown", handlePlannerModalKeydown);
         var layoutWidth = window.innerWidth;
         window.addEventListener("resize", function () {
+            if (!refs.branchMenu.hidden) sizeBranchMenu();
             if (window.innerWidth === layoutWidth) return;
             layoutWidth = window.innerWidth;
             positionOverviewPromo();
+            if (state.mobileSheet && !(state.mobileSheet === "actions" ? isTabletScreen() : isSmallScreen())) closeMobileSheet();
             renderBranchWorkspace();
         });
     }
@@ -1337,6 +1378,12 @@
         else focusActiveBranch();
     }
 
+    function sizeBranchMenu() {
+        var nav = document.querySelector(".mobile-bottom-nav");
+        var space = window.innerHeight - refs.branchMenuButton.getBoundingClientRect().bottom - (nav ? nav.offsetHeight : 0);
+        refs.branchMenu.style.maxHeight = Math.max(120, space - 18) + "px";
+    }
+
     function renderBranchSelect() {
         refs.branchSelect.innerHTML = [true, false].map(function (badges) {
             return '<optgroup label="' + escapeAttr(plannerText(badges ? "badgeResearch" : "noBadgeResearch")) + '">' + displayBranches.filter(function (branch) {
@@ -1386,6 +1433,7 @@
         if (heading) {
             heading.setAttribute("tabindex", "-1");
             heading.focus();
+            if (refs.branchSummary.scrollIntoView) refs.branchSummary.scrollIntoView({block: "nearest"});
         }
     }
 
@@ -1514,7 +1562,10 @@
         renderWarnings(branch);
         renderStats(branch);
         if (!isSmallScreen() && state.view === "table") {
+            var table = refs.plannerView.querySelector(".planner-table-wrap");
+            var left = table && table.scrollLeft;
             renderTable(branch);
+            if (left) refs.plannerView.querySelector(".planner-table-wrap").scrollLeft = left;
         } else {
             renderTree(branch);
         }
@@ -1757,9 +1808,9 @@
                     '<label>', escapeHtml(plannerText("target")), ' ', levelSelect("target", key, target, node.maxLevel), "</label>",
                     "</div>",
                     '<div class="node-list-metrics">',
-                    '<span>' + escapeHtml(plannerText("spent")) + resourceAmounts(nodeResources(node, 0, done), branch.totalBadges > 0, true, false, false, true) + '</span>',
-                    '<span>' + escapeHtml(plannerText("target")) + resourceAmounts(nodeResources(node, done, target), branch.totalBadges > 0) + '</span>',
-                    '<span>' + escapeHtml(plannerText("remaining")) + resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0) + '</span>',
+                    done ? '<span>' + escapeHtml(plannerText("spent")) + resourceAmounts(nodeResources(node, 0, done), branch.totalBadges > 0, true, false, false, true) + '</span>' : "",
+                    target > done ? '<span>' + escapeHtml(plannerText("target")) + resourceAmounts(nodeResources(node, done, target), branch.totalBadges > 0) + '</span>' : "",
+                    done < node.maxLevel ? '<span>' + escapeHtml(plannerText("remaining")) + resourceAmounts(nodeResources(node, done, node.maxLevel), branch.totalBadges > 0) + '</span>' : "",
                     "</div>",
                     '<div class="row-actions">',
                     miniButton("complete-parents", key, plannerText("fillPrereqs"), null, !done),
@@ -1821,7 +1872,7 @@
             '<span>', escapeHtml(plannerText("nodeLevel", { done: done, max: node.maxLevel })), target > done ? " · " + escapeHtml(plannerText(goal ? "nodeTarget" : "requiredLevel", { level: target })) : "", "</span>",
             "</div>",
             '<div class="drawer-remaining"><span>' + escapeHtml(plannerText("pathLevelCost", { level: level })) + '</span><strong>', resourceAmounts(cost, branch.totalBadges > 0, true, true), "</strong></div>",
-            level > done && (target || node.parents.length) ? nodeCost(level) : "",
+            level > done && (level === node.maxLevel ? (target || node.parents.length) : Object.keys(path).length > 1) ? nodeCost(level) : "",
             level < node.maxLevel ? nodeCost(node.maxLevel) : "",
             "</div>",
             needs ? '<p class="drawer-requirements">' + escapeHtml(needs) + '</p>' : "",
@@ -1969,7 +2020,12 @@
 
         if ((action === "open-node" || action === "open-required") && key) {
             var wasDrawerOpen = !refs.drawer.hidden;
-            if (!isPlannerModalOpen()) {
+            if (state.mobileSheet === "table") {
+                // Keep the original table button as the outer return target.
+                tableLauncher = { key: key, top: actionEl.getBoundingClientRect().top };
+                state.mobileSheet = null;
+                refs.mobileSheet.hidden = true;
+            } else if (!isPlannerModalOpen()) {
                 plannerModalReturnFocus = actionEl;
                 plannerModalReturnSnapshot = plannerFocus(actionEl);
             }
@@ -1988,6 +2044,7 @@
             return;
         }
         if (key && nodeByKey.has(key)) {
+            var treeEdit = isSmallScreen() && actionEl.closest(".tree-node");
             applied = applyNodeAction(action, key, level, actionEl);
             if (!applied) {
                 return;
@@ -1996,6 +2053,11 @@
             render(actionEl);
             saveState(function (persisted) {
                 if (persisted) trackMeaningfulUse(source);
+                if (treeEdit) {
+                    // Summary, Undo and support can shift the touched card past the navigation.
+                    var card = refs.plannerView.querySelector('.tree-node-open[data-key="' + key + '"]');
+                    if (card) card.scrollIntoView({block: "nearest", inline: "nearest"});
+                }
             });
         }
     }
@@ -2648,6 +2710,24 @@
         state.selectedKey = null;
         refs.drawer.hidden = true;
         refs.drawerContent.innerHTML = "";
+        var launcher = tableLauncher;
+        tableLauncher = null;
+        if (launcher && launcher.key === closingKey && isSmallScreen()) {
+            state.mobileSheet = "table";
+            renderMobileSheet();
+            var row = Array.from(refs.mobileSheetContent.querySelectorAll('[data-action="open-node"]')).find(function (button) {
+                return button.getAttribute("data-key") === closingKey;
+            });
+            if (row) {
+                // An edit can change the height of earlier rows.
+                var panel = refs.mobileSheet.querySelector("[role=dialog]");
+                panel.scrollTop += row.getBoundingClientRect().top - launcher.top;
+                row.focus({preventScroll: true});
+            } else {
+                focusPlannerModal(refs.mobileSheet);
+            }
+            return;
+        }
         syncPlannerModalState();
         restorePlannerModalFocus(closingKey);
     }
