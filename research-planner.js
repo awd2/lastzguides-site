@@ -14,7 +14,8 @@
     var previewKey = STORAGE_KEY + ".preview";
     var preview = false;
     var conflict = false;
-    var pendingWrites = 0;
+    var pendingWrites = new Set();
+    var progressFields = ["levels", "goals", "previousTargets"];
     var LEGACY_STORAGE_KEY = "lastz.researchPlanner.v2";
     var LEGACY_NODE_STORAGE_KEY = "lastz.researchPlanner.v1";
     var PLANNER_EVENT_NAME = "planner_use";
@@ -89,7 +90,7 @@
             "restoreTargets": "Restore previous targets",
             "keepTargets": "Keep new targets",
             "saveFailed": "Changes could not be saved on this device.",
-            "damagedPlan": "The saved plan could not be read. Use Reset to start over.",
+            "damagedPlan": "The saved plan could not be read.",
             "t10Unlock": "Final node unlocks T10",
             "numberedLabLevel": "Laboratory {number} Level {level}",
             "clearNodeTarget": "Clear target for {node}",
@@ -203,7 +204,7 @@
             "restoreTargets": "Restaurar objetivos anteriores",
             "keepTargets": "Conservar nuevos objetivos",
             "saveFailed": "No se pudieron guardar los cambios en este dispositivo.",
-            "damagedPlan": "No se pudo leer el plan guardado. Pulsa Restablecer para empezar de nuevo.",
+            "damagedPlan": "No se pudo leer el plan guardado.",
             "t10Unlock": "El último nodo desbloquea T10",
             "numberedLabLevel": "Laboratorio n.º {number} de nivel {level}",
             "clearNodeTarget": "Borrar el objetivo de {node}",
@@ -317,7 +318,7 @@
             "restoreTargets": "Rétablir les objectifs précédents",
             "keepTargets": "Garder les nouveaux objectifs",
             "saveFailed": "Impossible d’enregistrer les modifications sur cet appareil.",
-            "damagedPlan": "Impossible de lire le plan enregistré. Utilisez Réinitialiser pour recommencer.",
+            "damagedPlan": "Impossible de lire le plan enregistré.",
             "t10Unlock": "Le dernier nœud débloque T10",
             "numberedLabLevel": "Laboratoire n° {number}, niveau {level}",
             "clearNodeTarget": "Effacer la cible de {node}",
@@ -734,6 +735,14 @@
         window.addEventListener("storage", function (event) {
             if (event.key === STORAGE_KEY || event.key === null) syncSavedPlan();
         });
+        function flushPendingWrites() {
+            pendingWrites.forEach(function (run) { run(); });
+        }
+        window.addEventListener("pagehide", flushPendingWrites);
+        // A closing tab can become hidden without dispatching pagehide.
+        window.addEventListener("visibilitychange", function () {
+            if (document.hidden) flushPendingWrites();
+        });
         window.addEventListener("pageshow", syncSavedPlan);
         window.addEventListener("focus", syncSavedPlan);
         initResearchSpeed();
@@ -863,6 +872,10 @@
             }
         });
         refs.shareStatus.addEventListener("click", function (event) {
+            if (event.target.closest("[data-reset-damaged]")) {
+                refs.resetPlanner.click();
+                return;
+            }
             if (event.target.closest("[data-undo]")) {
                 if (undoChange()) {
                     saveState();
@@ -892,7 +905,18 @@
                 return;
             }
             if (event.target.closest("[data-use-shared]")) {
-                if (!sharedBackup || !window.confirm(plannerText(preview ? "confirmReplace" : "confirmKeep"))) return;
+                if (!sharedBackup) return;
+                // Confirm against the latest personal plan. A change during
+                // confirmation must still fail the comparison inside write().
+                var base = loadedPlan;
+                if (preview) {
+                    try {
+                        var latest = readStoredPlan();
+                        if (typeof latest !== "string") base = latest;
+                    } catch (error) { /* Keep the last known base. */ }
+                }
+                if (!window.confirm(plannerText(preview ? "confirmReplace" : "confirmKeep"))) return;
+                loadedPlan = base;
                 saveState(function (ok) {
                     if (ok) {
                         finishPreview();
@@ -923,7 +947,9 @@
             clearAllTargets();
             state.selectedKey = null;
             saveState(function (ok) {
-                if (ok) setStatus(plannerText("plannerReset"));
+                if (!ok) return;
+                setStatus(plannerText("plannerReset"));
+                if (repair) refs.copyShare.focus();
             }, repair ? "repair" : undefined);
             render();
             closeDrawer();
@@ -1343,56 +1369,75 @@
     }
 
     function syncSavedPlan(force) {
-        if (pendingWrites || (force !== true && (saveFailed || sharedBackup))) return;
+        if (pendingWrites.size || (force !== true && (saveFailed || sharedBackup))) return;
         var incoming;
         try { incoming = readStoredPlan(); } catch (error) { return; }
         // Only an explicit reload can discard this tab's copy after another
         // tab cleared site data. A failed storage read never means "empty".
         if (force !== true && (!incoming || incoming.v !== 3 || JSON.stringify(incoming) === JSON.stringify(loadedPlan))) return;
         var branch = state.activeBranchId, view = state.view;
+        updateUndo(incoming, force === true ? null : changedBranches(loadedPlan, incoming));
         loadedPlan = incoming;
         applySavedState(incoming && incoming.v === 3 ? incoming : {goals: {}, autoParents: state.autoParents});
         state.activeBranchId = branch;
         state.view = view;
         if (force === true && sharedBackup) finishPreview();
         conflict = saveFailed = false;
-        undoPlan = null;
-        beforeComplete.clear();
         renderShareStatus();
         render();
+    }
+
+    function changedBranches(before, after) {
+        var changed = new Set();
+        progressFields.forEach(function (field) {
+            var old = before && before[field] || {};
+            var next = after[field] || {};
+            Object.keys(Object.assign({}, old, next)).forEach(function (key) {
+                if (old[key] !== next[key]) changed.add(key.split(":")[0]);
+            });
+        });
+        return changed;
+    }
+
+    function copyBranches(source, destination, changed) {
+        if (!changed.size) return;
+        progressFields.forEach(function (field) {
+            var incoming = cleanLevelMap(source[field]);
+            nodeByKey.forEach(function (item, key) {
+                if (!changed.has(item.branch.id)) return;
+                if (incoming[key]) destination[field][key] = incoming[key];
+                else delete destination[field][key];
+            });
+        });
+    }
+
+    function overlaps(a, b) {
+        return Array.from(a).some(function (branch) { return b.has(branch); });
+    }
+
+    function updateUndo(incoming, remote) {
+        if (!undoPlan) return;
+        if (!remote || !incoming.goals || (loadedPlan && !loadedPlan.goals) ||
+            overlaps(remote, changedBranches(undoPlan, state))) {
+            undoPlan = null;
+            beforeComplete.clear();
+            return;
+        }
+        // Undo restores a whole snapshot. Carry unrelated edits into it too.
+        copyBranches(incoming, undoPlan, remote);
     }
 
     // Independent branch edits commute. For the same branch keep both copies
     // and offer a choice, including when a reset races a second edit.
     function mergeOtherBranches(current, plan) {
-        if (!current || current.v !== 3 || !current.goals ||
-            (loadedPlan && !loadedPlan.goals)) return false;
-        var fields = ["levels", "goals", "previousTargets"];
-        function changedBranches(candidate) {
-            var changed = new Set();
-            fields.forEach(function (field) {
-                var old = loadedPlan && loadedPlan[field] || {};
-                var next = candidate[field] || {};
-                Object.keys(Object.assign({}, old, next)).forEach(function (key) {
-                    if (old[key] !== next[key]) changed.add(key.split(":")[0]);
-                });
-            });
-            return changed;
+        var remote = current && current.v === 3 ? changedBranches(loadedPlan, current) : null;
+        if (!remote || !current.goals || (loadedPlan && !loadedPlan.goals) ||
+            overlaps(remote, changedBranches(loadedPlan, plan))) {
+            return false;
         }
-        var remote = changedBranches(current);
-        var local = changedBranches(plan);
-        if (Array.from(remote).some(function (branch) { return local.has(branch); })) return false;
-        fields.forEach(function (field) {
-            var incoming = cleanLevelMap(current[field]);
-            nodeByKey.forEach(function (item, key) {
-                if (!remote.has(item.branch.id)) return;
-                if (incoming[key]) state[field][key] = incoming[key];
-                else delete state[field][key];
-            });
-        });
+        updateUndo(current, remote);
+        copyBranches(current, state, remote);
         if (loadedPlan && plan.autoParents === loadedPlan.autoParents) state.autoParents = current.autoParents;
-        undoPlan = null;
-        beforeComplete.clear();
         rebuildTargets();
         return true;
     }
@@ -1429,12 +1474,12 @@
         // Serialize the read/compare/write across tabs. A conflict keeps both
         // versions available instead of overwriting a newer plan or a reset.
         if ((!preview || replace) && typeof navigator !== "undefined" && navigator.locks) {
-            pendingWrites++;
-            navigator.locks.request(STORAGE_KEY, function () {
-                pendingWrites--;
-                write();
-            }).catch(function () {
-                pendingWrites = Math.max(0, pendingWrites - 1);
+            var run = function () {
+                if (pendingWrites.delete(run)) write();
+            };
+            pendingWrites.add(run);
+            navigator.locks.request(STORAGE_KEY, run).catch(function () {
+                if (!pendingWrites.delete(run)) return;
                 saveFailed = true;
                 renderShareStatus();
             });
@@ -3112,7 +3157,10 @@
         var recovery = Object.keys(state.previousTargets).length ? escapeHtml(plannerText("pathRecalculated")) +
             ' <button type="button" class="planner-restore" data-restore-targets>' + escapeHtml(plannerText("restoreTargets")) + '</button>' +
             ' <button type="button" class="planner-restore" data-keep-targets>' + escapeHtml(plannerText("keepTargets")) + '</button> ' : "";
-        if (typeof loadedPlan === "string") recovery += escapeHtml(plannerText("damagedPlan")) + " ";
+        if (typeof loadedPlan === "string") {
+            recovery += escapeHtml(plannerText("damagedPlan")) +
+                ' <button type="button" class="planner-restore" data-reset-damaged>' + escapeHtml(refs.resetPlanner.textContent) + '</button> ';
+        }
         refs.shareStatus.innerHTML = recovery +
             (undoPlan ? '<button type="button" class="planner-restore" data-undo>↶ ' + escapeHtml(plannerText("undo")) + '</button> ' : "") +
             (conflict ? escapeHtml(plannerText("otherTab")) +
