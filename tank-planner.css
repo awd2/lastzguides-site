@@ -791,6 +791,12 @@
     display: none !important;
 }
 
+/* The lists are rendered by JavaScript: hold their place until then. */
+@media (scripting: enabled) {
+    .tank-milestone-list:empty { min-height: 63px; }
+    .tank-path:empty { min-height: 100vh; }
+}
+
 @media (max-width: 980px) {
     .tank-appbar {
         grid-template-columns: minmax(0, 1fr);
