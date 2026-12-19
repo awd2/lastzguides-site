@@ -20,6 +20,7 @@
     var LEGACY_NODE_STORAGE_KEY = "lastz.researchPlanner.v1";
     var PLANNER_EVENT_NAME = "planner_use";
     var entryMode = "new";
+    var reportedSaveProblems = new Set();
     var meaningfulUseTracked = false;
     var plannerModalReturnFocus = null;
     var plannerModalReturnSnapshot = null;
@@ -59,7 +60,8 @@
             "completedControls": "Completed level controls",
             "targetsCleared": "Targets cleared.",
             "plannerReset": "Planner reset.",
-            "undo": "Undo",
+            "clearTree": "Clear",
+            "confirmClearTree": "Clear all completed levels and targets in {branch}? Other branches will stay.",
             "resetAll": "Reset completed levels and targets in all branches?",
             "clearAll": "Clear targets in all branches? Completed levels will stay.",
             "saveShared": "Replace my plan",
@@ -174,7 +176,8 @@
             "completedControls": "Controles del nivel completado",
             "targetsCleared": "Objetivos borrados.",
             "plannerReset": "Planificador restablecido.",
-            "undo": "Deshacer",
+            "clearTree": "Borrar",
+            "confirmClearTree": "¿Borrar todos los niveles completados y objetivos de {branch}? Las demás ramas no cambiarán.",
             "resetAll": "¿Restablecer niveles completados y objetivos de todas las ramas?",
             "clearAll": "¿Borrar objetivos de todas las ramas? Se mantendrán los niveles completados.",
             "saveShared": "Reemplazar mi plan",
@@ -289,7 +292,8 @@
             "completedControls": "Réglage du niveau terminé",
             "targetsCleared": "Cibles effacées.",
             "plannerReset": "Planificateur réinitialisé.",
-            "undo": "Annuler",
+            "clearTree": "Effacer",
+            "confirmClearTree": "Effacer tous les niveaux terminés et toutes les cibles de {branch} ? Les autres branches ne changeront pas.",
             "resetAll": "Réinitialiser les niveaux terminés et les objectifs de toutes les branches ?",
             "clearAll": "Effacer les objectifs de toutes les branches ? Les niveaux terminés seront conservés.",
             "saveShared": "Remplacer mon plan",
@@ -839,7 +843,10 @@
             if (researchSpeed === null) localStorage.removeItem(SPEED_STORAGE_KEY);
             else localStorage.setItem(SPEED_STORAGE_KEY, String(researchSpeed));
         } catch (error) { /* Storage is optional. */ }
-        if (previousSpeed !== researchSpeed) render();
+        if (previousSpeed !== researchSpeed) {
+            if (undoPlan) delete undoPlan.checkedLevel;
+            render();
+        }
     }
 
     function speedPrompt() {
@@ -877,14 +884,6 @@
         refs.shareStatus.addEventListener("click", function (event) {
             if (event.target.closest("[data-reset-damaged]")) {
                 refs.resetPlanner.click();
-                return;
-            }
-            if (event.target.closest("[data-undo]")) {
-                if (undoChange()) {
-                    saveState();
-                    render();
-                    focusActiveBranch();
-                }
                 return;
             }
             if (event.target.closest("[data-reload-plan]")) {
@@ -1071,6 +1070,17 @@
         sendPlannerAnalytics({planner_id: "research-planner", action: action, entry_mode: entryMode, branch_id: state.activeBranchId}, "planner_navigation");
     }
 
+    function trackSaveProblem(action) {
+        if (reportedSaveProblems.has(action)) return;
+        reportedSaveProblems.add(action);
+        function send() {
+            sendPlannerAnalytics({planner_id: "research-planner", action: action, entry_mode: entryMode, branch_id: state.activeBranchId}, "planner_save_problem");
+        }
+        // The deferred analytics script runs after the planner, before DOMContentLoaded.
+        if (window.analytics && typeof window.analytics.trackEvent === "function") send();
+        else if (window.addEventListener) window.addEventListener("DOMContentLoaded", send, {once: true});
+    }
+
     function sendPlannerAnalytics(eventData, eventName) {
         eventName = eventName || PLANNER_EVENT_NAME;
         if (window.analytics && typeof window.analytics.trackEvent === "function") {
@@ -1093,6 +1103,7 @@
     }
 
     function setAutoParents(enabled, control) {
+        if (undoPlan) delete undoPlan.checkedLevel;
         state.autoParents = !!enabled;
         saveState();
         render(control);
@@ -1515,6 +1526,8 @@
         if (!control || !control.getAttribute || !control.closest) return null;
         var scope = control.closest("[data-drawer-content], [data-mobile-sheet-content], [data-branch-summary], [data-planner-view]");
         if (!scope) return null;
+        // A pending save can rerender the cleared tree when it merges another branch.
+        if (scope === refs.branchSummary && control.tagName === "H2") return {heading: true};
         var attributes = ["data-action", "data-key", "data-level", "data-level-select", "data-auto-parents", "data-toggle-stats", "data-view"];
         var values = attributes.map(function (name) { return control.getAttribute(name); });
         if (values.every(function (value) { return value === null; })) return null;
@@ -1525,6 +1538,7 @@
 
     function restorePlannerFocus(focus) {
         if (!focus) return;
+        if (focus.heading) return focusActiveBranch({preventScroll: true});
         if (focus.control.isConnected) return;
         var replacement = Array.from(focus.scope.querySelectorAll("button, select, input")).find(function (control) {
             return focus.attributes.every(function (name, index) {
@@ -1590,11 +1604,12 @@
         }
     }
 
-    function focusActiveBranch() {
+    function focusActiveBranch(options) {
         var heading = refs.branchSummary.querySelector("h2");
         if (heading) {
             heading.setAttribute("tabindex", "-1");
-            heading.focus();
+            heading.focus(options);
+            if (options && options.preventScroll) return;
             if (refs.branchSummary.scrollIntoView) refs.branchSummary.scrollIntoView({block: "nearest"});
         }
     }
@@ -1693,11 +1708,15 @@
         var viewButtonLabel = plannerText(viewButtonTarget === "tree" ? "map" : "table");
         var viewButtonIcon = viewButtonTarget === "tree" ? "↔" : "☰";
         var statsClass = state.statsOpen && !isSmallScreen() ? " is-active" : "";
+        var clearLabel = plannerText("clearTree");
         var mobileControls = [
             '<div class="branch-summary-controls" aria-label="' + escapeAttr(plannerText("branchControls")) + '">',
             '<button type="button" class="planner-tab planner-tool-button" data-view="', viewButtonTarget, '"><span class="tool-icon" aria-hidden="true">', viewButtonIcon, '</span><span>', viewButtonLabel, '</span></button>',
             '<label class="planner-toggle planner-toggle--toolbar" title="' + escapeAttr(plannerText("autoPrereqs")) + '"><input type="checkbox" aria-label="' + escapeAttr(plannerText("autoPrereqs")) + '" data-auto-parents', state.autoParents ? " checked" : "", '><span>' + escapeHtml(plannerText("prereqs")) + '</span></label>',
             '<button type="button" class="icon-button planner-tool-button', statsClass, '" data-toggle-stats aria-expanded="', state.statsOpen && !isSmallScreen() ? "true" : "false", '"><span class="tool-icon" aria-hidden="true">▥</span><span>' + escapeHtml(plannerText("stats")) + '</span></button>',
+            '<button type="button" class="icon-button planner-tool-button" data-action="clear-tree" aria-label="', escapeAttr(clearLabel + " " + branch.name), '"', summary.completedLevels || targetActive ? "" : " disabled", '>',
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>',
+            '<span>', escapeHtml(clearLabel), '</span></button>',
             "</div>"
         ].join("");
         refs.branchSummary.innerHTML = [
@@ -2198,6 +2217,18 @@
             }
             return;
         }
+        if (action === "clear-tree") {
+            var branch = branchById.get(state.activeBranchId);
+            if (actionEl.disabled || !window.confirm(plannerText("confirmClearTree", {branch: branch.name}))) return;
+            undoPlan = null;
+            beforeComplete.clear();
+            branch.nodes.forEach(function (node) { delete state.levels[nodeKey(branch.id, node.id)]; });
+            clearBranchTargets(branch.id);
+            saveState();
+            render();
+            focusActiveBranch();
+            return;
+        }
         if (action === "clear-branch-targets" && branchId) {
             rememberChange();
             clearBranchTargets(branchId);
@@ -2216,7 +2247,7 @@
             saveState(function (persisted) {
                 if (persisted) trackMeaningfulUse(source);
                 if (treeEdit) {
-                    // Summary, Undo and support can shift the touched card past the navigation.
+                    // Summary and support can shift the touched card past the navigation.
                     var card = refs.plannerView.querySelector('.tree-node-open[data-key="' + key + '"]');
                     if (card) card.scrollIntoView({block: "nearest", inline: "nearest"});
                 }
@@ -2296,6 +2327,8 @@
 
     function applyNodeAction(action, key, level, element) {
         if (action === "toggle-complete" && beforeComplete.has(key)) return undoChange();
+        var tick = undoPlan && undoPlan.checkedLevel;
+        if (action === "toggle-level" && !element.checked && tick && tick.key === key && tick.level === level) return undoChange();
         var prev = undoPlan;
         var prevComplete = beforeComplete;
         beforeComplete = new Map();
@@ -2318,6 +2351,7 @@
             }
             return setCompletedLevel(key, 0);
         } else if (action === "toggle-level") {
+            if (element.checked) undoPlan.checkedLevel = {key: key, level: level};
             return setCompletedLevel(key, element.checked ? level : level - 1);
         } else if (action === "target-level") {
             return chooseTargetLevel(key, state.goals[key] === level ? 0 : level);
@@ -3209,11 +3243,13 @@
             ' <button type="button" class="planner-restore" data-restore-targets>' + escapeHtml(plannerText("restoreTargets")) + '</button>' +
             ' <button type="button" class="planner-restore" data-keep-targets>' + escapeHtml(plannerText("keepTargets")) + '</button> ' : "";
         if (typeof loadedPlan === "string") {
+            trackSaveProblem("damaged");
             recovery += escapeHtml(plannerText("damagedPlan")) +
                 ' <button type="button" class="planner-restore" data-reset-damaged>' + escapeHtml(refs.resetPlanner.textContent) + '</button> ';
         }
+        if (conflict) trackSaveProblem("other_tab");
+        else if (saveFailed && typeof loadedPlan !== "string") trackSaveProblem("write_failed");
         refs.shareStatus.innerHTML = recovery +
-            (undoPlan ? '<button type="button" class="planner-restore" data-undo>↶ ' + escapeHtml(plannerText("undo")) + '</button> ' : "") +
             (conflict ? escapeHtml(plannerText("otherTab")) +
                 ' <button type="button" class="planner-restore" data-reload-plan>' + escapeHtml(plannerText("reloadPlan")) + '</button> ' : "") +
             (sharedBackup ? escapeHtml(plannerText(preview ? "sharedPreview" : "sharedLoaded")) +

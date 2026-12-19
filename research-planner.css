@@ -1880,6 +1880,16 @@ body.planner-modal-open {
     background: #2e3029;
 }
 
+.planner-app .branch-summary .icon-button[data-action="clear-tree"] {
+    color: #ff9d92;
+    border-color: #8a3b34;
+}
+
+.planner-app .branch-summary [data-action="clear-tree"]:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
 .planner-app .planner-appbar .planner-button--danger {
     color: #ffaaa2;
     background: rgba(217, 88, 76, 0.07);
@@ -2545,11 +2555,14 @@ body.planner-modal-open {
         min-width: 0;
     }
     .planner-app .branch-summary-metric > span { min-width: 5.75em; }
+    .planner-app .branch-summary-controls [data-action="clear-tree"] { flex: 0 0 44px; }
+    .planner-app .branch-summary-controls [data-action="clear-tree"] span { display: none; }
     .planner-app .branch-summary-controls :where(.planner-tab, .planner-toggle, .icon-button) {
         white-space: normal;
         overflow-wrap: normal;
         word-break: normal;
-        padding-inline: 4px;
+        padding-inline: 2px;
+        gap: 3px;
         line-height: 1.2;
     }
 }
@@ -2620,6 +2633,7 @@ body.planner-modal-open {
     .planner-app .planner-toolbar-row .branch-picker { flex: 1 1 12rem; }
     .planner-app .planner-toolbar-row .branch-picker-button { height: 100%; }
     .planner-app .planner-toolbar-row [data-share-status] { align-self: center; }
+    .planner-app .planner-toolbar-row :is([data-clear-targets], [data-reset-planner]) { max-width: 7.25rem; }
 }
 
 .planner-app .branch-card-costs { min-width: 0; }
