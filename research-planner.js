@@ -89,7 +89,8 @@
             "pathRecalculated": "We recalculated your research path.",
             "restoreTargets": "Restore previous targets",
             "keepTargets": "Keep new targets",
-            "saveFailed": "Changes could not be saved on this device.",
+            "saveFailed": "This plan isn’t saved.",
+            "copyPlanLink": "Copy link",
             "damagedPlan": "The saved plan could not be read.",
             "t10Unlock": "Final node unlocks T10",
             "numberedLabLevel": "Laboratory {number} Level {level}",
@@ -203,7 +204,8 @@
             "pathRecalculated": "Hemos recalculado tu ruta de investigación.",
             "restoreTargets": "Restaurar objetivos anteriores",
             "keepTargets": "Conservar nuevos objetivos",
-            "saveFailed": "No se pudieron guardar los cambios en este dispositivo.",
+            "saveFailed": "Este plan no se ha guardado.",
+            "copyPlanLink": "Copiar enlace",
             "damagedPlan": "No se pudo leer el plan guardado.",
             "t10Unlock": "El último nodo desbloquea T10",
             "numberedLabLevel": "Laboratorio n.º {number} de nivel {level}",
@@ -317,7 +319,8 @@
             "pathRecalculated": "Votre parcours de recherche a été recalculé.",
             "restoreTargets": "Rétablir les objectifs précédents",
             "keepTargets": "Garder les nouveaux objectifs",
-            "saveFailed": "Impossible d’enregistrer les modifications sur cet appareil.",
+            "saveFailed": "Ce plan n’est pas enregistré.",
+            "copyPlanLink": "Copier le lien",
             "damagedPlan": "Impossible de lire le plan enregistré.",
             "t10Unlock": "Le dernier nœud débloque T10",
             "numberedLabLevel": "Laboratoire n° {number}, niveau {level}",
@@ -1226,10 +1229,20 @@
     function restoreSharedBackup() {
         if (!sharedBackup) return;
         if (preview) {
-            var personal = readJsonStorage(STORAGE_KEY);
-            if (personal) loadedPlan = personal;
-            applySavedState(personal && personal.v === 3 ? personal : sharedBackup);
+            var personal;
+            try { personal = readStoredPlan(); } catch (error) { /* Keep the tab copy. */ }
+            var restored = personal && personal.v === 3;
+            if (restored || typeof personal === "string") loadedPlan = personal;
+            applySavedState(restored ? personal : sharedBackup);
             finishPreview();
+            // A legacy personal plan can legitimately have no v3 record yet.
+            var legacy = personal === null && loadedPlan === null;
+            if (!restored && !legacy) {
+                // A missing record is not consent to recreate it on the next edit.
+                conflict = personal === null;
+                saveFailed = true;
+                renderShareStatus();
+            }
         } else {
             // Recover an outstanding backup from the former import flow.
             applySavedState(sharedBackup);
@@ -2835,6 +2848,7 @@
         field.setAttribute("readonly", "");
         field.style.position = "fixed";
         field.style.opacity = "0";
+        var focused = document.activeElement;
         document.body.appendChild(field);
         field.select();
         var copied = false;
@@ -2844,6 +2858,7 @@
             copied = false;
         }
         field.remove();
+        if (focused && focused.isConnected) focused.focus({preventScroll: true});
         if (copied) {
             setStatus(plannerText("shareCopied"));
             if (hasPlannerProgress()) trackPlannerUse("share_success", "share");
@@ -2888,6 +2903,7 @@
         var isOpen = isPlannerModalOpen();
         document.documentElement.classList.toggle("planner-modal-open", isOpen);
         document.body.classList.toggle("planner-modal-open", isOpen);
+        if (refs.saveWarning) renderSaveWarning();
     }
 
     function focusPlannerModal(container) {
@@ -2969,7 +2985,13 @@
         if (raw == null) return null;
         try {
             var plan = JSON.parse(raw);
-            if (plan && plan.v === 3) return plan;
+            // Older saves can omit maps (especially goals). A present but
+            // malformed map must not be normalized to {} on the next save.
+            if (plan && plan.v === 3 && progressFields.concat("targets").every(function (field) {
+                var map = plan[field];
+                return map === undefined || (map && typeof map === "object" && !Array.isArray(map) &&
+                    Object.values(map).every(function (level) { return Number.isInteger(level) && level >= 0; }));
+            })) return plan;
         } catch (error) { /* Preserve the unreadable value until Reset. */ }
         return raw;
     }
@@ -3153,7 +3175,36 @@
         return localeMap[firstSegment.toLowerCase()] || { code: "en", numberLocale: "en-US" };
     }
 
+    function renderSaveWarning(message) {
+        if (!saveFailed) {
+            if (refs.saveWarning) refs.saveWarning.remove();
+            refs.saveWarning = refs.saveMessage = null;
+            return;
+        }
+        var modal = !refs.drawer.hidden ? refs.drawer : !refs.mobileSheet.hidden ? refs.mobileSheet : null;
+        var host = modal ? modal.querySelector("[role=dialog]") : refs.shareStatus.closest(".planner-app");
+        if (!host) return;
+        if (!refs.saveWarning) {
+            refs.saveWarning = document.createElement("div");
+            refs.saveWarning.className = "planner-save-warning";
+            refs.saveMessage = document.createElement("span");
+            refs.saveMessage.setAttribute("role", "status");
+            var copy = document.createElement("button");
+            copy.type = "button";
+            copy.className = "planner-restore";
+            copy.textContent = plannerText("copyPlanLink");
+            copy.title = plannerText("shareScope");
+            copy.addEventListener("click", copyShareLink);
+            refs.saveWarning.append(refs.saveMessage, copy);
+        }
+        if (refs.saveWarning.parentElement !== host) host.prepend(refs.saveWarning);
+        var text = plannerText("saveFailed");
+        if (message === plannerText("shareCopied")) text += " " + message;
+        if (refs.saveMessage.textContent !== text) refs.saveMessage.textContent = text;
+    }
+
     function renderShareStatus(message) {
+        renderSaveWarning(message);
         var recovery = Object.keys(state.previousTargets).length ? escapeHtml(plannerText("pathRecalculated")) +
             ' <button type="button" class="planner-restore" data-restore-targets>' + escapeHtml(plannerText("restoreTargets")) + '</button>' +
             ' <button type="button" class="planner-restore" data-keep-targets>' + escapeHtml(plannerText("keepTargets")) + '</button> ' : "";
@@ -3164,12 +3215,11 @@
         refs.shareStatus.innerHTML = recovery +
             (undoPlan ? '<button type="button" class="planner-restore" data-undo>↶ ' + escapeHtml(plannerText("undo")) + '</button> ' : "") +
             (conflict ? escapeHtml(plannerText("otherTab")) +
-                ' <button type="button" class="planner-restore" data-reload-plan>' + escapeHtml(plannerText("reloadPlan")) + '</button> ' :
-                saveFailed ? escapeHtml(plannerText("saveFailed")) + " " : "") +
+                ' <button type="button" class="planner-restore" data-reload-plan>' + escapeHtml(plannerText("reloadPlan")) + '</button> ' : "") +
             (sharedBackup ? escapeHtml(plannerText(preview ? "sharedPreview" : "sharedLoaded")) +
                 ' <button type="button" class="planner-restore" data-restore-plan>' + escapeHtml(plannerText("restorePlan")) + '</button>' +
                 ' <button type="button" class="planner-restore" data-use-shared>' + escapeHtml(plannerText("saveShared")) + '</button> ' : "") +
-            escapeHtml(message || "");
+            escapeHtml(saveFailed && message === plannerText("shareCopied") ? "" : message || "");
     }
 
     function setStatus(message) {

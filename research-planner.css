@@ -1428,7 +1428,6 @@ body.planner-modal-open {
     .site-header {
         gap: 10px;
         padding: 10px 12px;
-        overflow: hidden;
     }
 
     .site-header .logo-link span {
@@ -2874,4 +2873,54 @@ body.planner-modal-open {
     .planner-app .drawer-levels .level-check { padding: 0; }
     .planner-app .tree-node-grid small { font-size: .65rem; }
     .planner-app .tree-node-grid strong, .planner-app .tree-node-title { font-size: .75rem; }
+}
+
+/* One persistent recovery action in the active scroll container. */
+.planner-app .planner-save-warning {
+    position: sticky;
+    top: 0;
+    z-index: 31;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 12px;
+    background: var(--surface-panel, #20211d);
+    color: var(--color-text-strong, #f2eee5);
+    border: 1px solid #d3a84e;
+    border-radius: 4px;
+    font-size: .875rem;
+    line-height: 1.35;
+}
+.planner-app .planner-save-warning .planner-restore {
+    flex: none;
+    max-width: 42%;
+    min-height: 44px;
+    color: #ffda84;
+    font-weight: 700;
+}
+.planner-app .planner-save-warning button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}
+/* The page normally clips overflow in body, which would trap sticky positioning. */
+body:has(.planner-app > .planner-save-warning):not(.planner-modal-open) { overflow-x: clip; }
+body:has(.planner-app > .planner-save-warning) .site-header,
+.planner-app > .planner-save-warning + .planner-appbar { position: relative; }
+.planner-app [role="dialog"] > .planner-save-warning {
+    top: -18px;
+    margin: -18px -8px 12px;
+    padding-inline: 8px 52px;
+}
+.planner-app .planner-save-warning + .drawer-close {
+    z-index: 32;
+    will-change: transform;
+}
+html:has(.planner-app > .planner-save-warning),
+.planner-app [role="dialog"]:has(> .planner-save-warning) { scroll-padding-top: 6rem; }
+@media (max-width: 640px) {
+    .planner-app [role="dialog"] > .planner-save-warning {
+        top: -16px;
+        margin-top: -16px;
+    }
 }
