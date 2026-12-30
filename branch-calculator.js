@@ -58,10 +58,10 @@
         if (!sticky.offsetWidth) return;
         const slot = sticky.getBoundingClientRect();
         const bottom = window.innerHeight - (nav?.offsetHeight || 0);
-        const top = section.getBoundingClientRect().top;
+        const totalBottom = results.left.getBoundingClientRect().bottom;
         const offset = Math.min(0, bottom - slot.height - slot.top);
         strip.style.transform = 'translateY(' + offset + 'px)';
-        strip.style.visibility = top + slot.height > bottom ? 'hidden' : '';
+        strip.style.visibility = totalBottom > 0 ? 'hidden' : '';
     }
     window.addEventListener('scroll', positionStrip, { passive: true });
     window.addEventListener('resize', positionStrip);
@@ -107,6 +107,7 @@
     }
 
     let result = render();
+    results.left.ariaLive = 'polite';
     section.addEventListener('click', async event => {
         const button = event.target.closest('button[data-action]');
         if (!button || button.disabled) return;
