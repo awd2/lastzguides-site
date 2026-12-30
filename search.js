@@ -57,7 +57,7 @@
      */
     async function init() {
         try {
-            // Load Fuse.js from CDN
+            // Load Fuse.js
             await loadFuseJS();
 
             // Load search index
@@ -82,7 +82,7 @@
     }
 
     /**
-     * Load Fuse.js library from CDN
+     * Load our own copy of the Fuse.js library
      */
     function loadFuseJS() {
         return new Promise((resolve, reject) => {
@@ -92,7 +92,7 @@
             }
 
             const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js';
+            script.src = '/assets/vendor/fuse-7.0.0.min.js';
             script.onload = resolve;
             script.onerror = reject;
             document.head.appendChild(script);
@@ -489,18 +489,19 @@
         const match = matches.find(m => m.key === key);
         if (!match) return escapeHtml(text);
 
-        // Sort indices in reverse to replace from end
-        const indices = match.indices.slice().sort((a, b) => b[0] - a[0]);
-
-        let result = text;
-        indices.forEach(([start, end]) => {
-            const before = result.slice(0, start);
-            const matched = result.slice(start, end + 1);
-            const after = result.slice(end + 1);
-            result = before + `<mark class="search-highlight">${escapeHtml(matched)}</mark>` + after;
+        // Escape every part, matched or not.
+        let result = '';
+        let position = 0;
+        match.indices.slice().sort((a, b) => a[0] - b[0]).forEach(([first, end]) => {
+            // Ranges overlap for queries longer than 32 characters.
+            const start = Math.max(first, position);
+            if (start > end) return;
+            result += escapeHtml(text.slice(position, start)) +
+                `<mark class="search-highlight">${escapeHtml(text.slice(start, end + 1))}</mark>`;
+            position = end + 1;
         });
 
-        return result;
+        return result + escapeHtml(text.slice(position));
     }
 
     /**
